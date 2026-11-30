@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cymbal Financial · Governed Agentic AI on Google Cloud | Briefing</title>
+<meta name="description" content="Replace with one sentence describing this Google Cloud deck for its audience.">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Theme: ?theme=dark|light wins, then the viewer's saved choice for this file, else light. */
+  (() => {
+    let t = new URLSearchParams(location.search).get("theme");
+    if (t !== "dark" && t !== "light") { try { t = localStorage.getItem("deck-theme:" + location.pathname); } catch (e) { t = null; } }
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  })();
+</script>
+<style>
+/* ==========================================================================
+   CLOUD DAYLIGHT & CLOUD NIGHT · gcp-html-storytelling deck system (offline)
+   1 tokens · 2 compatibility aliases · 3 base & type · 4 chrome
+   5 stage & motion · 6 components · 7 diagram primitives · 8 signature visuals
+   9 responsive & page mode · 10 reduced motion · 11 print
+   Change tokens, not components. Never hard-code a hex color inside a slide.
+   ========================================================================== */
+
+/* 1 · TOKENS (Cloud Daylight default) ------------------------------------- */
+:root {
+  color-scheme: light;
+  /* Google Cloud Blue ramp */
+  --gcp-50: #e8f0fe; --gcp-100: #d2e3fc; --gcp-200: #aecbfa;
+  --gcp-400: #669df6; --gcp-500: #4285f4; --gcp-600: #1a73e8;
+  --gcp-700: #185abc; --gcp-800: #174ea6;
+  /* Restrained secondary accents (at most one per slide besides Google Blue) */
+  --indigo: #6750a4;   /* AI / Gemini orchestration emphasis */
+  --teal: #007b83;     /* data movement emphasis */
+  /* Crisp Google Cloud Architecture Center neutrals */
+  --paper: #f8f9fa; --surface: #ffffff; --surface-2: #f1f3f4;
+  --ink: #202124; --ink-2: #444746; --ink-3: #5f6368;
+  --line: #dadce0; --line-2: #bdc1c6;
+  /* Semantic status tokens (WCAG AA >= 4.5:1 on light surfaces) */
+  --ok: #188038; --ok-deep: #0d652d; --ok-soft: #ceead6;
+  --warn: #b06000; --warn-text: #8a4b00; --warn-mark: #fbbc04; --warn-soft: #feefc3;
+  --bad: #c5221f; --bad-mark: #ea4335; --bad-soft: #fad2cf;
+  /* Core roles — components consume only these */
+  --gcp: #1a73e8;
+  --gcp-bright: #4285f4;
+  --gcp-deep: #174ea6;
+  --gcp-ink: color-mix(in srgb, var(--gcp-deep) 78%, var(--ink));
+  --gcp-fill: var(--gcp-700);
+  --gcp-fill-hover: var(--gcp-800);
+  --gcp-mid: color-mix(in srgb, var(--gcp) 55%, var(--surface));
+  --gcp-soft: color-mix(in srgb, var(--gcp) 9%, var(--surface));
+  --gcp-softer: color-mix(in srgb, var(--gcp) 4%, var(--surface));
+  --gcp-line: color-mix(in srgb, var(--gcp) 26%, var(--line));
+  --grid: color-mix(in srgb, var(--gcp) 7%, transparent);
+  --on-gcp: #ffffff;
+  /* Offline typography (Google Sans when locally installed, crisp OS fallbacks) */
+  --font-display: 'Google Sans Flex', 'Google Sans', 'Segoe UI Variable Display', 'SF Pro Display', system-ui, -apple-system, sans-serif;
+  --font-text: 'Google Sans Text', 'Google Sans', 'Roboto', 'Segoe UI Variable Text', 'SF Pro Text', system-ui, -apple-system, sans-serif;
+  --font-label: 'Google Sans Flex', 'Roboto Condensed', 'Bahnschrift SemiCondensed', 'DIN Alternate', 'Avenir Next Condensed', sans-serif;
+  --font-mono: 'Google Sans Code', 'Roboto Mono', 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  --font-serif: 'Newsreader', 'Georgia', 'Sitka Text', 'Charter', serif;
+  /* Shape, depth, motion */
+  --r: 10px; --r-card: 16px; --r-slide: 22px;
+  --shadow-card: 0 1px 2px rgba(32, 33, 36, .08), 0 10px 22px -16px rgba(23, 78, 166, .24);
+  --shadow-slide: 0 1px 2px rgba(32, 33, 36, .07), 0 34px 70px -34px rgba(23, 78, 166, .32);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --stagger: 90ms;
+  /* Stage: 16:9 widescreen */
+  --W: 1440px; --H: 810px;
+}
+
+/* Cloud Night (dark theme, >= 4.5:1 contrast across all text, tags, controls) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #131314; --surface: #1e1f20; --surface-2: #282a2c;
+  --ink: #e3e3e3; --ink-2: #c4c7c5; --ink-3: #9aa0a6;
+  --line: #3c4043; --line-2: #5f6368;
+  --gcp: #8ab4f8;
+  --gcp-bright: #669df6;
+  --gcp-deep: #aecbfa;
+  --gcp-ink: #aecbfa;
+  --gcp-fill: #8ab4f8;
+  --gcp-fill-hover: #aecbfa;
+  --gcp-mid: color-mix(in srgb, var(--gcp) 58%, var(--surface));
+  --gcp-soft: color-mix(in srgb, var(--gcp) 14%, var(--surface));
+  --gcp-softer: color-mix(in srgb, var(--gcp) 7%, var(--surface));
+  --gcp-line: color-mix(in srgb, var(--gcp) 28%, var(--line));
+  --on-gcp: #131314;
+  --ok: #81c995; --ok-deep: #a8dab5; --ok-soft: color-mix(in srgb, #81c995 16%, var(--surface));
+  --warn: #fdd663; --warn-text: #fdd663; --warn-mark: #fbbc04; --warn-soft: color-mix(in srgb, #fbbc04 16%, var(--surface));
+  --bad: #f28b82; --bad-mark: #ea4335; --bad-soft: color-mix(in srgb, #f28b82 16%, var(--surface));
+  --indigo: #d0bcff; --teal: #78d9ec;
+  --grid: color-mix(in srgb, var(--gcp) 10%, transparent);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .42), 0 12px 26px -16px rgba(0, 0, 0, .72);
+  --shadow-slide: 0 1px 2px rgba(0, 0, 0, .48), 0 34px 70px -34px rgba(0, 0, 0, .82);
+}
+
+/* 2 · COMPATIBILITY ALIASES (--az-* & legacy --cp-*) ---------------------- */
+:root {
+  --az: var(--gcp); --az-deep: var(--gcp-deep); --az-ink: var(--gcp-ink);
+  --az-soft: var(--gcp-soft); --az-softer: var(--gcp-softer);
+  --az-line: var(--gcp-line); --az-mid: var(--gcp-mid); --on-az: var(--on-gcp);
+  --cp-bg: var(--paper); --cp-surface: var(--surface); --cp-surface-soft: var(--surface-2);
+  --cp-border: var(--line); --cp-border-strong: var(--line-2); --cp-text: var(--ink);
+  --cp-text-muted: var(--ink-2); --cp-text-soft: var(--ink-3); --cp-link: var(--gcp-deep);
+  --cp-success: var(--ok); --cp-warning: var(--warn-mark); --cp-danger: var(--bad);
+  --cp-accent-fg: var(--on-gcp); --cp-shadow: var(--shadow-slide);
+  --cp-panel: color-mix(in srgb, var(--surface) 86%, transparent);
+  --cp-overlay: color-mix(in srgb, var(--paper) 92%, transparent);
+  --font: var(--font-text); --mono: var(--font-mono);
+}
+
+/* 3 · BASE & TYPE --------------------------------------------------------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-text); color: var(--ink); background: var(--paper);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+a { color: var(--gcp-deep); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--gcp); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 600; color: var(--ink); text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+.eyebrow {
+  font-family: var(--font-label); font-size: 14px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gcp-deep); display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+}
+.eyebrow::before { content: ""; width: 28px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gcp), var(--gcp-400)); flex: none; }
+.slide h2 { font-size: 40px; line-height: 1.08; font-weight: 300; letter-spacing: -0.022em; }
+.slide h2.compact { font-size: 34px; }
+.slide h1 b, .slide h2 b { font-weight: 600; color: var(--gcp-ink); }
+.lede { font-size: 19px; line-height: 1.5; color: var(--ink-2); margin-top: 12px; max-width: 1080px; }
+h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; }
+h4 { font-size: 16.5px; line-height: 1.3; letter-spacing: -0.005em; }
+.label { font-family: var(--font-label); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); }
+.mono, code { font-family: var(--font-mono); font-size: .92em; }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; line-height: 1.45; }
+.xs { font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+.tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* 4 · CHROME -------------------------------------------------------------- */
+.deck {
+  position: fixed; inset: 0; display: grid; grid-template-rows: 52px minmax(0, 1fr) 60px; overflow: hidden;
+  background:
+    radial-gradient(1100px 560px at 88% -12%, color-mix(in srgb, var(--gcp) 11%, transparent), transparent 62%),
+    radial-gradient(900px 520px at -6% 110%, color-mix(in srgb, var(--gcp-bright) 10%, transparent), transparent 60%),
+    var(--paper);
+}
+.topbar, .bottombar {
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); z-index: 5;
+}
+.topbar { display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--gcp-line); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-family: var(--font-display); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.brand svg { width: 22px; height: 22px; flex: none; color: var(--gcp); }
+.brand-text { overflow: hidden; text-overflow: ellipsis; }
+.brand small { font-weight: 400; font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
+.chapter-tag {
+  font-family: var(--font-label); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gcp-deep);
+  padding: 4px 12px; border: 1px solid var(--gcp-line); border-radius: 999px; background: var(--gcp-softer);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 36vw;
+}
+.chapter-tag:empty { display: none; }
+.spacer { flex: 1; }
+.iconbtn, .navbtn, .btn {
+  font: 500 13px var(--font-text); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r); height: 34px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: border-color .2s, background-color .2s;
+}
+.iconbtn:hover, .navbtn:hover, .btn:hover { border-color: var(--gcp); background: var(--gcp-softer); }
+.iconbtn svg, .navbtn svg, .btn svg { width: 16px; height: 16px; flex: none; }
+.navbtn.primary, .btn.primary { background: var(--gcp-fill); border-color: var(--gcp-fill); color: var(--on-gcp); }
+.navbtn.primary:hover, .btn.primary:hover { background: var(--gcp-fill-hover); border-color: var(--gcp-fill-hover); }
+.navbtn:disabled, .btn:disabled { opacity: .45; cursor: default; }
+.theme-light { display: none; }
+html[data-theme="dark"] .theme-dark { display: none; }
+html[data-theme="dark"] .theme-light { display: inline; }
+.player-pause { display: none; }
+[data-act="toggle"][aria-pressed="true"] .player-play { display: none; }
+[data-act="toggle"][aria-pressed="true"] .player-pause { display: inline; }
+.bottombar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 0 20px; border-top: 1px solid var(--gcp-line); }
+.counter { font-family: var(--font-label); font-size: 14px; letter-spacing: .06em; color: var(--ink-3); min-width: 74px; text-align: center; font-variant-numeric: tabular-nums; }
+.counter b { color: var(--ink); font-weight: 600; }
+.progress { display: flex; gap: 6px; align-items: center; height: 100%; min-width: 0; }
+.progress .seg { flex: var(--n, 1) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; cursor: pointer; border: 0; background: none; padding: 8px 0; font: inherit; color: inherit; text-align: left; }
+.progress .seg .bar { height: 4px; border-radius: 4px; background: var(--gcp-line); position: relative; overflow: hidden; }
+.progress .seg .bar i { position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(90deg, var(--gcp), var(--gcp-400)); transform: scaleX(var(--p, 0)); transform-origin: left center; transition: transform .4s var(--ease); }
+.progress .seg span { font-family: var(--font-label); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progress .seg.on span { color: var(--gcp-deep); }
+.navgroup { display: flex; gap: 8px; align-items: center; }
+.menu { position: fixed; inset: 52px 0 60px 0; z-index: 20; display: none; overflow: auto; padding: 28px 36px; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(14px); }
+.menu.open { display: block; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 24px; max-width: 1400px; margin: 0 auto; }
+.menu h3 { font-family: var(--font-label); font-weight: 400; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--gcp-deep); margin: 0 0 8px; }
+.menu ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.menu .item { width: 100%; display: flex; gap: 10px; text-align: left; font: 14px var(--font-text); color: var(--ink); background: none; border: 0; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.menu .item:hover, .menu .item.cur { background: var(--gcp-soft); }
+.menu .item span { font-family: var(--font-label); color: var(--ink-3); min-width: 24px; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 30; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; font-size: 13.5px; box-shadow: var(--shadow-card); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.toast.show { opacity: 1; }
+.iconbtn .fs-out { display: none; }
+.is-fs .iconbtn .fs-in { display: none; }
+.is-fs .iconbtn .fs-out { display: inline; }
+.is-fs .deck { grid-template-rows: 0 minmax(0, 1fr) 52px; }
+.is-fs .topbar { opacity: 0; pointer-events: none; height: 0; overflow: hidden; border: 0; }
+.is-fs .topbar:focus-within { opacity: 1; pointer-events: auto; }
+.is-fs .bottombar { opacity: .35; transition: opacity .3s; }
+.is-fs .bottombar:hover, .is-fs .bottombar:focus-within { opacity: 1; }
+.is-fs .menu { inset: 0 0 52px 0; }
+
+/* 5 · STAGE & MOTION ------------------------------------------------------ */
+.viewport { position: relative; overflow: hidden; min-height: 0; min-width: 0; }
+.stage { position: absolute; left: 50%; top: 50%; width: var(--W); height: var(--H); transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: center; }
+.slide {
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  padding: 48px 64px 46px; background: var(--surface); border: 1px solid var(--gcp-line);
+  border-radius: var(--r-slide); box-shadow: var(--shadow-slide);
+  opacity: 0; visibility: hidden; transform: translateX(28px);
+  transition: opacity .45s ease, transform .55s var(--ease), visibility 0s linear .55s;
+}
+.slide.back { transform: translateX(-28px); }
+.slide.active { opacity: 1; visibility: visible; transform: none; transition: opacity .45s ease, transform .55s var(--ease), visibility 0s; }
+.slide::before { /* 4-color Cloud Spectrum rule — signature motif */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 5; pointer-events: none;
+  background: linear-gradient(90deg, #4285f4 0%, #4285f4 25%, #ea4335 25%, #ea4335 50%, #fbbc04 50%, #fbbc04 75%, #34a853 75%, #34a853 100%);
+}
+.slide::after { /* blueprint registration mark — signature motif */
+  content: ""; position: absolute; top: 22px; right: 22px; width: 14px; height: 14px; z-index: 5; pointer-events: none;
+  border-top: 1.5px solid var(--gcp-line); border-right: 1.5px solid var(--gcp-line);
+}
+.slide.pb { padding-bottom: 70px; }
+.slide .corner { position: absolute; right: 28px; bottom: 16px; font-family: var(--font-label); font-size: 12px; letter-spacing: .12em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.slide .src { position: absolute; left: 64px; right: 140px; bottom: 15px; font-size: 11.5px; line-height: 1.4; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slide.pb .src { white-space: normal; }
+.slide .src b { font-family: var(--font-label); font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); margin-right: 6px; }
+.slide .src a { color: var(--ink-2); }
+.rv { opacity: 0; transform: translateY(14px); }
+.slide.active .rv { animation: rv .6s var(--ease) forwards; animation-delay: calc(var(--i, 0) * var(--stagger) + 120ms); }
+@keyframes rv { to { opacity: 1; transform: none; } }
+
+/* 6 · COMPONENTS ---------------------------------------------------------- */
+.head { margin-bottom: 22px; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 8px 0 18px; }
+.stack { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: stretch; flex: 1; min-height: 0; }
+.split.wide { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+.split.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.split.narrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+.split > .stack { justify-content: center; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px 20px; box-shadow: var(--shadow-card); min-width: 0; }
+.card.tint { background: var(--gcp-softer); border-color: var(--gcp-line); box-shadow: none; }
+.card.solid { background: linear-gradient(150deg, var(--gcp-fill), var(--gcp-fill-hover)); border-color: transparent; color: var(--on-gcp); }
+.card.solid h3, .card.solid h4, .card.solid p { color: inherit; }
+.card h3 + p, .card h4 + p, .card h3 + ul, .card h4 + ul { margin-top: 6px; }
+.card p { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.ichead { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.ichead svg { width: 34px; height: 34px; flex: none; color: var(--gcp); }
+.ichead .tag { margin-left: auto; }
+.ic { width: 40px; height: 40px; display: block; margin-bottom: 12px; color: var(--gcp); }
+.num { display: block; font-family: var(--font-label); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gcp-deep); margin-bottom: 8px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; vertical-align: middle; white-space: nowrap;
+  font-family: var(--font-label); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase;
+  border: 1px solid var(--gcp-line); color: var(--gcp-deep); background: var(--gcp-softer);
+}
+.tag.ga { color: var(--ok-deep); border-color: color-mix(in srgb, var(--ok) 38%, var(--line)); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.tag.pv { color: var(--warn-text); border-color: color-mix(in srgb, var(--warn-mark) 65%, var(--line)); background: color-mix(in srgb, var(--warn-mark) 15%, var(--surface)); }
+.tag.no { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 38%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.tag.ai { color: var(--indigo); border-color: color-mix(in srgb, var(--indigo) 38%, var(--line)); background: color-mix(in srgb, var(--indigo) 8%, var(--surface)); }
+ul.ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+ul.ticks li { position: relative; padding-left: 24px; font-size: 15.5px; line-height: 1.45; color: var(--ink); }
+ul.ticks li::before { content: ""; position: absolute; left: 1px; top: 7px; width: 9px; height: 9px; border-radius: 3px; background: var(--gcp-soft); border: 2px solid var(--gcp); }
+ul.ticks.sm { gap: 6px; }
+ul.ticks.sm li { font-size: 14px; }
+ul.ticks.x li::before { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); border-radius: 50%; }
+.callout { position: relative; background: var(--gcp-softer); border: 1px solid var(--gcp-line); border-radius: var(--r); padding: 12px 18px 12px 44px; font-size: 15.5px; line-height: 1.5; color: var(--ink); }
+.callout::before { content: ""; position: absolute; left: 17px; top: 17px; width: 11px; height: 11px; border-radius: 3px; transform: rotate(45deg); background: linear-gradient(135deg, var(--gcp), var(--gcp-400)); }
+.callout b { color: var(--gcp-ink); }
+.callout.warn { background: color-mix(in srgb, var(--warn-mark) 10%, var(--surface)); border-color: color-mix(in srgb, var(--warn-mark) 50%, var(--line)); }
+.callout.warn::before { background: var(--warn-mark); }
+.callout.ok { background: color-mix(in srgb, var(--ok) 7%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
+.callout.ok::before { background: var(--ok); }
+.kpi { font-family: var(--font-display); font-size: 56px; font-weight: 250; letter-spacing: -0.03em; line-height: 1; color: var(--gcp-ink); font-variant-numeric: tabular-nums lining-nums; }
+.kpi small { font-family: var(--font-label); font-size: 16px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-left: 6px; }
+table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; }
+table.t th, table.t td { padding: 10px 14px; text-align: left; vertical-align: top; line-height: 1.4; border-bottom: 1px solid var(--line); }
+table.t th { font-family: var(--font-label); font-weight: 400; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); background: var(--gcp-softer); border-bottom-color: var(--gcp-line); }
+table.t th:first-child { border-top-left-radius: var(--r); }
+table.t thead th { vertical-align: middle; }
+table.t th svg { width: 22px; height: 22px; vertical-align: middle; margin: -3px 8px 0 0; }
+table.t th:last-child { border-top-right-radius: var(--r); }
+table.t td { color: var(--ink-2); }
+table.t td:first-child { font-weight: 600; color: var(--ink); }
+table.t td svg { width: 22px; height: 22px; vertical-align: -6px; margin-right: 8px; }
+table.t tr:hover td { background: var(--gcp-softer); }
+table.t .yes { color: var(--ok-deep); font-weight: 600; }
+table.t.roomy { font-size: 16px; }
+table.t.roomy th, table.t.roomy td { padding: 15px 16px; }
+table.t.roomy th { font-size: 13px; }
+.step { position: relative; padding: 16px 18px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); min-width: 0; }
+.step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 12px; background: var(--gcp-fill); color: var(--on-gcp); font: 600 14px var(--font-label); }
+.step .ic { width: 36px; height: 36px; position: absolute; top: 14px; right: 16px; margin: 0; }
+.step h4 { margin-bottom: 5px; }
+.step p { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.arrowrow { display: grid; gap: 28px; align-items: stretch; }
+.arrowrow > .step:not(:last-child)::after {
+  content: ""; position: absolute; right: -21px; top: 50%; width: 12px; height: 12px;
+  border-top: 2px solid var(--gcp-mid); border-right: 2px solid var(--gcp-mid); transform: translateY(-50%) rotate(45deg);
+}
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; color: var(--ink); }
+.chip svg { width: 20px; height: 20px; flex: none; color: var(--gcp); }
+.chip.az, .chip.gcp { border-color: var(--gcp-line); background: var(--gcp-softer); }
+.iconrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.quote { position: relative; font-family: var(--font-serif); font-style: italic; font-size: 25px; line-height: 1.42; color: var(--gcp-ink); padding-left: 34px; }
+.quote::before { content: "\201C"; position: absolute; left: -4px; top: -26px; font-size: 84px; font-style: normal; color: var(--gcp-200); line-height: 1; }
+html[data-theme="dark"] .quote::before { color: color-mix(in srgb, var(--gcp) 45%, var(--surface)); }
+.persona { display: flex; gap: 14px; align-items: center; }
+.persona .av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--gcp-soft); border: 1px solid var(--gcp-line); }
+.persona .av svg { width: 26px; height: 26px; color: var(--gcp); }
+.persona b { display: block; font-size: 15px; }
+.persona span { font-size: 13px; color: var(--ink-3); }
+.track { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 16px; position: relative; margin-top: 30px; }
+.track::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: var(--gcp-line); }
+.track::after { content: ""; position: absolute; left: 24px; right: 24px; top: -2px; height: 4px; border-radius: 4px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--gcp), transparent) no-repeat; background-size: 160px 100%; background-position: -160px 0; }
+.slide.active .track::after { animation: signal 4.2s var(--ease) infinite 1s; }
+@keyframes signal { to { background-position: calc(100% + 160px) 0; } }
+.track .stop { position: relative; padding: 30px 18px 18px; }
+.track.lg .stop { padding: 38px 22px 24px; }
+.track.lg .stop h4 { font-size: 19px; }
+.track.lg .stop p { font-size: 15.5px; }
+.track.lg .stop .ic { width: 42px; height: 42px; }
+.track .pin { position: absolute; top: -16px; left: 18px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--gcp-fill); color: var(--on-gcp); font: 600 14px var(--font-label); box-shadow: 0 0 0 5px var(--surface); }
+.track .stop .ic { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; margin: 0; }
+.track .stop .when { font-family: var(--font-label); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); margin-bottom: 6px; display: block; }
+.track .stop p { font-size: 14px; line-height: 1.45; color: var(--ink-2); margin-top: 6px; }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; align-content: center; }
+.vs .mid { align-self: center; font: 600 13px var(--font-label); letter-spacing: .14em; color: var(--gcp-deep); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gcp-line); background: var(--surface); }
+.refs { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 16px; }
+.refs .group { background: var(--gcp-softer); border: 1px solid var(--gcp-line); border-radius: var(--r-card); padding: 18px 22px 20px; }
+.refs h4 { display: flex; align-items: center; gap: 10px; font-family: var(--font-label); font-weight: 400; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gcp-deep); margin-bottom: 10px; }
+.refs h4 svg { width: 22px; height: 22px; flex: none; color: var(--gcp); }
+.refs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.refs li { font-size: 15.5px; line-height: 1.4; }
+.refs li a { color: var(--ink); text-decoration-color: var(--gcp-line); }
+.refs li span { color: var(--ink-3); font-size: 13px; margin-left: 4px; }
+.stamp { display: inline-flex; gap: 10px; align-items: center; font-family: var(--font-label); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); border: 1px dashed var(--gcp-line); border-radius: 999px; padding: 4px 12px; }
+.stamp svg { width: 16px; height: 16px; color: var(--ok); }
+.legend { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.legend div { font-size: 12.5px; line-height: 1.38; color: var(--ink-2); display: flex; gap: 8px; }
+.legend b { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--gcp-fill); color: var(--on-gcp); font: 600 11.5px var(--font-label); }
+.slide.brief .card p, .slide.brief ul.ticks li { font-size: 17px; }
+.slide.brief .card h3 { font-size: 22px; }
+.slide.brief .card { padding: 22px 24px; }
+.slide.brief .answer { font-size: 21px; line-height: 1.45; color: var(--gcp-ink); margin-bottom: 18px; }
+
+/* 7 · DIAGRAM PRIMITIVES (svg.dia) ---------------------------------------- */
+.dia-wrap { flex: 1; min-height: 0; position: relative; }
+svg.dia { width: 100%; height: 100%; display: block; overflow: visible; font-family: var(--font-text); }
+svg.dia.w { height: auto; } /* fit-width: natural height from the viewBox; center it with .fill */
+svg.dia .box { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.2; }
+svg.dia .box.az, svg.dia .box.gcp { fill: var(--gcp-softer); stroke: var(--gcp-line); }
+svg.dia .box.hl { fill: var(--gcp-soft); stroke: var(--gcp); stroke-width: 1.6; }
+svg.dia .box.solid { fill: var(--gcp-fill); stroke: var(--gcp-fill); }
+svg.dia .box.zone { fill: none; stroke: var(--gcp-line); stroke-width: 1.4; stroke-dasharray: 6 5; }
+svg.dia .box.zone2 { fill: var(--gcp-softer); stroke: var(--gcp-line); stroke-width: 1.2; }
+svg.dia .box.sub { fill: var(--surface); stroke: var(--gcp-line); stroke-dasharray: 3 4; }
+svg.dia .box.grey { fill: var(--surface-2); stroke: var(--line); }
+svg.dia .box.warnz { fill: color-mix(in srgb, var(--warn-mark) 10%, var(--surface)); stroke: color-mix(in srgb, var(--warn-mark) 65%, var(--line)); stroke-width: 1.4; stroke-dasharray: 5 4; }
+svg.dia .box.q { fill: var(--gcp-soft); stroke: var(--gcp); stroke-width: 1.4; }
+svg.dia text { fill: var(--ink); font-size: 13px; }
+svg.dia text.b { font-weight: 600; }
+svg.dia text.lbl { fill: var(--ink-2); font-size: 11.5px; }
+svg.dia text.t1 { font-size: 15px; font-weight: 600; }
+svg.dia text.t2 { font-family: var(--font-label); font-size: 12px; letter-spacing: .12em; fill: var(--gcp-deep); }
+svg.dia text.inv { fill: var(--on-gcp); }
+svg.dia text.c { text-anchor: middle; }
+svg.dia text.r { text-anchor: end; }
+svg.dia .ln { fill: none; stroke: var(--gcp-mid); stroke-width: 1.8; }
+svg.dia .ln.thin { stroke-width: 1.2; }
+svg.dia .ln.grey { stroke: var(--line-2); }
+svg.dia .flow { fill: none; stroke: var(--gcp); stroke-width: 2.2; stroke-dasharray: 7 7; }
+svg.dia .flow.warn, svg.dia .ln.warn { stroke: var(--warn-mark); }
+svg.dia .flow.ai { stroke: var(--indigo); }
+svg.dia .flow.teal { stroke: var(--teal); }
+.slide.active svg.dia .flow { animation: dash 1.4s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -28; } }
+svg.dia .arrowhead { fill: var(--gcp-mid); }
+svg.dia .arrowhead.strong { fill: var(--gcp); }
+svg.dia .arrowhead.warn { fill: var(--warn-mark); }
+svg.dia .arrowhead.ai { fill: var(--indigo); }
+svg.dia .arrowhead.teal { fill: var(--teal); }
+svg.dia .dot { fill: var(--gcp); }
+svg.dia .ring { fill: none; stroke: var(--gcp); stroke-width: 2; opacity: .35; }
+svg.dia .pin { fill: var(--gcp-fill); }
+svg.dia .pin-t { fill: var(--on-gcp); font-family: var(--font-label); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+svg.dia .pill rect { fill: var(--surface); stroke: var(--gcp-line); }
+svg.dia .pill.warn rect { fill: color-mix(in srgb, var(--warn-mark) 14%, var(--surface)); stroke: color-mix(in srgb, var(--warn-mark) 65%, var(--line)); }
+svg.dia .pill text { font-size: 11.5px; fill: var(--ink-2); text-anchor: middle; }
+svg.dia .pill.warn text { fill: var(--warn-text); }
+svg.dia .ico { color: var(--gcp); }
+.g-rv { opacity: 0; }
+.slide.active .g-rv { animation: grv .7s ease forwards; animation-delay: calc(var(--i, 0) * 110ms + 200ms); }
+@keyframes grv { to { opacity: 1; } }
+.pulse { transform-box: fill-box; transform-origin: center; }
+.slide.active .pulse { animation: pulse 2.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: .35; } 50% { transform: scale(1.16); opacity: .1; } }
+
+/* 8 · SIGNATURE VISUALS --------------------------------------------------- */
+.slide.title { padding: 0; }
+.title-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100%; }
+.title-copy { padding: 84px 40px 64px 76px; display: flex; flex-direction: column; justify-content: center; }
+.title-copy h1 { font-size: 62px; font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
+.title-copy h1 b { display: block; color: var(--gcp-deep); }
+.title-copy .lede { font-size: 20px; max-width: 560px; margin-top: 22px; }
+.title-meta { margin-top: 40px; display: flex; gap: 28px; flex-wrap: wrap; }
+.title-meta div { border-left: 2px solid var(--gcp); padding-left: 12px; }
+.title-meta b { display: block; font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--gcp-ink); }
+.title-meta span { font-family: var(--font-label); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.title-art { position: relative; overflow: hidden; border-left: 1px solid var(--gcp-line); background: linear-gradient(160deg, var(--gcp-soft), var(--gcp-softer) 60%, var(--surface)); }
+.title-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orbit-ring { fill: none; stroke: var(--gcp-mid); stroke-width: 1.2; stroke-dasharray: 2 7; }
+.orbit { transform-box: view-box; transform-origin: 360px 405px; }
+.slide.active .orbit.o1 { animation: spin 90s linear infinite; }
+.slide.active .orbit.o2 { animation: spin 120s linear infinite reverse; }
+.counter-rot { transform-box: fill-box; transform-origin: center; }
+.slide.active .o1 .counter-rot { animation: spin 90s linear infinite reverse; }
+.slide.active .o2 .counter-rot { animation: spin 120s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.slide.chapter { justify-content: center; background: linear-gradient(135deg, var(--gcp-soft), var(--surface) 68%); }
+.chapter .big {
+  position: absolute; right: 76px; top: 64px; font-family: var(--font-label); font-size: 240px; font-weight: 300; line-height: .9;
+  letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1.5px var(--gcp-mid); font-variant-numeric: tabular-nums;
+}
+.chapter h2 { font-size: 66px; letter-spacing: -0.03em; max-width: 900px; }
+.chapter .lede { font-size: 22px; max-width: 800px; }
+.chapter .agenda { margin-top: 34px; display: flex; gap: 10px; flex-wrap: wrap; max-width: 860px; }
+.chapter .agenda .chip { font-size: 14.5px; padding: 7px 14px 7px 9px; }
+.chapter .agenda .chip svg { width: 22px; height: 22px; }
+svg.dia.chapter-art { position: absolute; right: 56px; bottom: 44px; width: 440px; height: 300px; }
+/* Animated workflow player: [data-player] wraps buttons, caption and a diagram whose groups carry data-step */
+.player { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.player .dia-wrap { flex: none; }
+.player-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.player-bar .iconbtn { height: 32px; }
+.player-cap { flex: 1 1 320px; min-width: 0; font-size: 15px; color: var(--gcp-ink); font-weight: 600; }
+.player-dots { display: flex; gap: 6px; }
+.player-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--gcp-line); transition: background-color .3s; }
+.player-dots i.on { background: var(--gcp); }
+.player [data-step] { transition: opacity .35s ease; }
+.player.stepping [data-step]:not(.on) { opacity: .16; }
+.player [data-step].cur .box { stroke: var(--gcp); stroke-width: 2; }
+
+/* 9 · RESPONSIVE (phones / narrow windows: slides reflow and the page scrolls) */
+@media screen and (max-width: 860px) {
+  .deck { position: static; display: block; min-height: 100%; overflow: visible; }
+  .topbar { position: sticky; top: 0; height: 52px; gap: 8px; padding: 0 10px; }
+  .chapter-tag, .brand small, .fs-label { display: none; }
+  .iconbtn { padding: 0 9px; }
+  .bottombar { position: sticky; bottom: 0; grid-template-columns: 1fr auto; padding: 10px 14px; }
+  .progress { display: none; }
+  .viewport { overflow: visible; padding: 12px; }
+  .stage { position: relative; left: auto; top: auto; width: 100% !important; height: auto; transform: none !important; }
+  .slide { position: relative; inset: auto; display: none; width: 100%; min-height: 70vh; padding: 28px 18px 44px; border-radius: 16px; transform: none; opacity: 1; visibility: visible; }
+  .slide.active { display: flex; }
+  .slide h2, .slide h2.compact { font-size: 28px; }
+  .lede { font-size: 16px; }
+  .g2, .g3, .g4, .g5, .g6, .split, .split.wide, .split.even, .split.narrow, .title-grid, .vs, .arrowrow, .track, .legend { grid-template-columns: minmax(0, 1fr) !important; }
+  .slide [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+  .arrowrow > .step:not(:last-child)::after { right: 50%; top: auto; bottom: -21px; transform: translateX(50%) rotate(135deg); }
+  .track { gap: 26px; }
+  .track::before, .track::after, .vs .mid { display: none; }
+  .title-copy { padding: 30px 6px; }
+  .title-copy h1 { font-size: 38px; }
+  .title-art { min-height: 340px; border-left: 0; border-top: 1px solid var(--gcp-line); }
+  .chapter .big { position: static; font-size: 72px; margin-bottom: 6px; }
+  .chapter h2 { font-size: 38px; }
+  svg.dia.chapter-art { display: none; }
+  .dia-wrap { flex: none; }
+  .dia-wrap svg.dia, .card svg.dia { height: auto !important; }
+  .refs { grid-template-columns: minmax(0, 1fr); }
+  table.t { font-size: 13.5px; }
+  table.t, table.t tbody, table.t tr, table.t td { display: block; width: 100%; }
+  table.t thead { display: none; }
+  table.t tr { padding: 4px 0 10px; border-bottom: 1px solid var(--line); }
+  table.t td, table.t.roomy td { border-bottom: 0; padding: 5px 2px; }
+  table.t td:first-child { padding-top: 12px; font-size: 15px; }
+  table.t td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-family: var(--font-label); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); }
+  table.t tr:hover td { background: transparent; }
+  .slide .src { position: static; white-space: normal; margin-top: 16px; }
+  .slide .corner { bottom: 12px; }
+  .menu { inset: 52px 0 0 0; }
+}
+
+/* 9b · PAGE MODE: <html data-mode="page"> turns the deck into a one-page explainer.
+   Slides become stacked sections with natural height and one page scrollbar. */
+html[data-mode="page"] .deck { position: static; display: block; min-height: 100%; overflow: visible; }
+html[data-mode="page"] .topbar { position: sticky; top: 0; height: 52px; }
+html[data-mode="page"] .bottombar, html[data-mode="page"] #fsBtn { display: none; }
+html[data-mode="page"] .viewport { overflow: visible; padding: 28px 24px 56px; }
+html[data-mode="page"] .stage { position: relative; left: auto; top: auto; transform: none; width: min(var(--W), 100%); height: auto; margin: 0 auto; }
+html[data-mode="page"] .slide { position: relative; inset: auto; display: flex; height: auto; min-height: 0; margin-bottom: 28px; opacity: 1; visibility: visible; transform: none; transition: none; scroll-margin-top: 72px; }
+html[data-mode="page"] .slide.title { height: 700px; }
+html[data-mode="page"] .slide.chapter { min-height: 660px; }
+html[data-mode="page"] .fill { flex: none; }
+html[data-mode="page"] .menu { inset: 52px 0 0 0; }
+@media screen and (max-width: 860px) {
+  html[data-mode="page"] .slide { display: flex; }
+  html[data-mode="page"] .slide.title { height: auto; }
+}
+
+/* 10 · REDUCED MOTION ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .rv, .g-rv { opacity: 1 !important; transform: none !important; }
+}
+
+/* 11 · PRINT: one slide per 16:9 page, no chrome -------------------------- */
+@media print {
+  @page { size: 1440px 810px; margin: 0; }
+  html, body { height: auto; }
+  body { background: var(--surface); }
+  .sr-only { display: none !important; }
+  .deck { position: static; display: block; background: none; overflow: visible; }
+  .topbar, .bottombar, .menu, .toast { display: none !important; }
+  .viewport { overflow: visible; }
+  .stage { position: relative; left: auto; top: auto; transform: none !important; width: 1440px; height: auto; }
+  .slide { position: relative; display: flex !important; width: 1440px; height: 810px; opacity: 1 !important; visibility: visible !important; transform: none !important; box-shadow: none; border-radius: 0; break-after: page; break-inside: avoid; }
+  .slide:last-child { break-after: auto; }
+  .rv, .g-rv { opacity: 1 !important; transform: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="topbar">
+    <div class="brand"><svg aria-hidden="true"><use href="#gcp-cat-ai"/></svg><span class="brand-text">Cymbal · Agentic AI on Google Cloud</span></div>
+    <div class="chapter-tag" id="chapterTag"></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" title="All slides (M)">
+      <svg aria-hidden="true"><use href="#ms-menu"/></svg>
+      <span>Slides</span>
+    </button>
+    <button class="iconbtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Enter full screen" aria-pressed="false">
+      <svg aria-hidden="true"><use class="fs-in" href="#ms-fullscreen"/><use class="fs-out" href="#ms-fullscreen-exit"/></svg>
+      <span class="fs-label">Full screen</span>
+    </button>
+    <button class="iconbtn" id="themeBtn" type="button" title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
+      <svg aria-hidden="true"><use class="theme-dark" href="#ms-dark"/><use class="theme-light" href="#ms-light"/></svg>
+    </button>
+  </header>
+
+  <main class="viewport" id="main">
+    <div class="stage" id="stage">
+<!-- SLIDES:START -->
+
+<!-- ============ 01 · TITLE (pattern: title + custom Orbit art) ============ -->
+<section class="slide title" id="welcome" data-chapter="Opening" data-title="Governed Agentic AI on Google Cloud" data-sample>
+  <div class="title-grid">
+    <div class="title-copy">
+      <div class="eyebrow rv" style="--i:0">Architecture · Governance · Operations</div>
+      <h1 class="rv" style="--i:1">From prototype to <b>governed agentic AI</b> on Google Cloud</h1>
+      <p class="lede rv" style="--i:2">How Cymbal Financial can build, isolate, and operate multi-agent systems on Gemini Enterprise Agent Platform, Shared VPC, Private Service Connect, and VPC Service Controls.</p>
+      <div class="title-meta rv" style="--i:3">
+        <div><b>Cymbal Financial</b><span>Prepared for</span></div>
+        <div><b>November 2026</b><span>Sources verified</span></div>
+        <div><b>45 minutes</b><span>Architecture briefing</span></div>
+      </div>
+    </div>
+    <div class="title-art" aria-hidden="true">
+      <svg viewBox="0 0 720 810" class="dia" aria-hidden="true">
+        <defs>
+          <radialGradient id="wl-glow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--gcp);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--gcp);stop-opacity:0"/></radialGradient>
+          <pattern id="wl-grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" style="stroke:var(--gcp);stroke-opacity:.09"/></pattern>
+        </defs>
+        <rect width="720" height="810" fill="url(#wl-grid)"/>
+        <circle cx="360" cy="405" r="250" fill="url(#wl-glow)"/>
+        <circle cx="360" cy="405" r="170" class="orbit-ring"/>
+        <circle cx="360" cy="405" r="285" class="orbit-ring"/>
+        <circle cx="360" cy="405" r="98" class="ring pulse"/>
+        <path d="M360 328 427 366.5v77L360 482l-67-38.5v-77z" class="box hl"/>
+        <use href="#gcp-vertex" x="322" y="367" width="76" height="76"/>
+        <g class="orbit o1">
+          <g transform="translate(360 235)"><g class="counter-rot"><circle r="34" class="box gcp"/><use href="#gcp-run" x="-20" y="-20" width="40" height="40"/></g></g>
+          <g transform="translate(530 405)"><g class="counter-rot"><circle r="34" class="box gcp"/><use href="#gcp-gke" x="-20" y="-20" width="40" height="40"/></g></g>
+          <g transform="translate(360 575)"><g class="counter-rot"><circle r="34" class="box gcp"/><use href="#gcp-bigquery" x="-20" y="-20" width="40" height="40"/></g></g>
+          <g transform="translate(190 405)"><g class="counter-rot"><circle r="34" class="box gcp"/><use href="#gcp-alloydb" x="-20" y="-20" width="40" height="40"/></g></g>
+        </g>
+        <g class="orbit o2">
+          <g transform="translate(645 405)"><g class="counter-rot"><circle r="30" class="box"/><use href="#gcp-vpc" x="-17" y="-17" width="34" height="34"/></g></g>
+          <g transform="translate(503 652)"><g class="counter-rot"><circle r="30" class="box"/><use href="#gcp-psc" x="-17" y="-17" width="34" height="34"/></g></g>
+          <g transform="translate(217 652)"><g class="counter-rot"><circle r="30" class="box"/><use href="#gcp-vpcsc" x="-17" y="-17" width="34" height="34"/></g></g>
+          <g transform="translate(75 405)"><g class="counter-rot"><circle r="30" class="box"/><use href="#gcp-scc" x="-17" y="-17" width="34" height="34"/></g></g>
+          <g transform="translate(217 158)"><g class="counter-rot"><circle r="30" class="box"/><use href="#gcp-kms" x="-17" y="-17" width="34" height="34"/></g></g>
+          <g transform="translate(503 158)"><g class="counter-rot"><circle r="30" class="box"/><use href="#gcp-iam" x="-17" y="-17" width="34" height="34"/></g></g>
+        </g>
+        <text x="360" y="766" class="t2 c">AGENT PLATFORM · SHARED VPC · PSC · VPC-SC</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 · WHOLE STORY ON ONE PAGE (pattern: track.lg) ============ -->
+<section class="slide" id="big-picture" data-chapter="Opening" data-title="Five moves from landing zone to production agents" data-sample>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">The big picture</div>
+    <h2 class="rv" style="--i:1">Five moves from <b>landing zone to production agents</b></h2>
+    <p class="lede rv" style="--i:2">Establish private network and identity boundaries first so security can approve each new agent rapidly.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="track lg" style="--cols:5">
+    <div class="card stop"><span class="pin">1</span><svg class="ic" aria-hidden="true"><use href="#gcp-org"/></svg><span class="when">Establish</span><h4>Landing Zone</h4><p>Organization, folders, billing, and Org Policies inherited by all projects.</p></div>
+    <div class="card stop"><span class="pin">2</span><svg class="ic" aria-hidden="true"><use href="#gcp-vpc"/></svg><span class="when">Isolate</span><h4>Shared VPC &amp; PSC</h4><p>Global VPC with Private Service Connect and zero public backend IPs.</p></div>
+    <div class="card stop"><span class="pin">3</span><svg class="ic" aria-hidden="true"><use href="#gcp-cat-agents"/></svg><span class="when">Run</span><h4>Agent Runtime</h4><p>Run root and specialist agents on Agent Platform Runtime, Cloud Run, or GKE.</p></div>
+    <div class="card stop"><span class="pin">4</span><svg class="ic" aria-hidden="true"><use href="#gcp-bigquery"/></svg><span class="when">Ground</span><h4>Grounding &amp; Tools</h4><p>Connect RAG Engine, BigQuery, AlloyDB, and MCP tools inside VPC-SC.</p></div>
+    <div class="card stop"><span class="pin">5</span><svg class="ic" aria-hidden="true"><use href="#gcp-scc"/></svg><span class="when">Operate</span><h4>Governed Ops</h4><p>Trace runs, detect drift in Security Command Center, and govern spend.</p></div>
+  </div>
+  </div>
+  <div class="callout rv" style="--i:4"><b>How to read:</b> move left to right across chapters. Every claim links to its official Google Cloud source below.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/landing-zones">Landing zone design in Google Cloud</a> · <a href="https://docs.cloud.google.com/architecture/agentic-ai-overview">Agentic AI architecture overview</a></div>
+</section>
+
+<!-- ============ 03 · CHAPTER OPENER (pattern: chapter + Signal Mesh SVG) ============ -->
+<section class="slide chapter" id="ch-foundations" data-chapter="Foundations" data-title="Chapter 1 · Foundations" data-sample>
+  <div class="big" aria-hidden="true">01</div>
+  <div class="eyebrow rv" style="--i:0">Chapter 01</div>
+  <h2 class="rv" style="--i:1">Foundations that <b>every agent inherits</b></h2>
+  <p class="lede rv" style="--i:2">Configure identity, Shared VPC, and VPC Service Controls once so each new AI workload starts compliant on day one.</p>
+  <div class="agenda rv" style="--i:3">
+    <span class="chip gcp"><svg aria-hidden="true"><use href="#gcp-iam"/></svg>Cloud Identity &amp; IAM</span>
+    <span class="chip gcp"><svg aria-hidden="true"><use href="#gcp-vpc"/></svg>Shared VPC &amp; PSC</span>
+    <span class="chip gcp"><svg aria-hidden="true"><use href="#gcp-vpcsc"/></svg>VPC Service Controls</span>
+    <span class="chip gcp"><svg aria-hidden="true"><use href="#gcp-vertex"/></svg>Agent Platform &amp; Gemini 4</span>
+  </div>
+  <svg class="chapter-art dia rv" style="--i:4" viewBox="0 0 440 300" aria-hidden="true">
+    <circle cx="330" cy="150" r="78" class="ring pulse"/>
+    <path class="ln thin" d="M58 60C190 60 210 150 286 150"/>
+    <path class="ln thin" d="M58 240C190 240 210 150 286 150"/>
+    <path class="flow" d="M58 150H286"/>
+    <circle cx="32" cy="60" r="26" class="box gcp"/><use href="#gcp-iam" x="18" y="46" width="28" height="28"/>
+    <circle cx="32" cy="150" r="26" class="box gcp"/><use href="#gcp-vpc" x="18" y="136" width="28" height="28"/>
+    <circle cx="32" cy="240" r="26" class="box gcp"/><use href="#gcp-vpcsc" x="18" y="226" width="28" height="28"/>
+    <path d="M330 104 370 127v46l-40 23-40-23v-46z" class="box hl"/>
+    <use href="#gcp-vertex" x="306" y="126" width="48" height="48"/>
+  </svg>
+</section>
+
+<!-- ============ 04 · CAPABILITY CARDS (pattern: g3 cards + launch-stage tags) ============ -->
+<section class="slide" id="capabilities" data-chapter="Foundations" data-title="Six Google Cloud building blocks for agentic systems" data-sample>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Foundations · core services</div>
+    <h2 class="rv" style="--i:1">Six Google Cloud <b>building blocks for agentic systems</b></h2>
+    <p class="lede rv" style="--i:2">Managed services enforce IAM, private networking, and Cloud Audit Logs without custom plumbing.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="grid g3">
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-vertex"/></svg><h4>Agent Platform &amp; Models</h4><span class="tag ga">GA</span></div><p>Gemini 4 Neon/Argon, 3.8 Flash, Agent Runtime, and Model Armor.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-run"/></svg><h4>Cloud Run</h4><span class="tag ga">GA</span></div><p>Serverless MCP tools behind Agent Gateway with Direct VPC egress.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-gke"/></svg><h4>GKE Autopilot</h4><span class="tag ga">GA</span></div><p>Managed Kubernetes for multi-agent orchestration and Gemma 4 GPU pools.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-bigquery"/></svg><h4>BigQuery</h4><span class="tag ga">GA</span></div><p>Serverless warehouse powering RAG Engine grounding and vector search.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-alloydb"/></svg><h4>AlloyDB</h4><span class="tag ga">GA</span></div><p>PostgreSQL operational store for session memory and embeddings.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-scc"/></svg><h4>Security Command Center</h4><span class="tag ga">GA</span></div><p>Posture governance, Agent Registry visibility, and threat detection.</p></div>
+  </div>
+  </div>
+  <div class="callout rv" style="--i:4">Launch-stage tags <span class="tag ga">GA</span> <span class="tag pv">Preview</span> <span class="tag no">Deprecated</span> must match live Google Cloud documentation on the verification date.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview">Gemini Enterprise Agent Platform overview</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models">Google models</a> · <a href="https://cloud.google.com/products#product-launch-stages">Product launch stages</a></div>
+</section>
+
+<!-- ============ 05 · PRIVATE REQUEST FLOW (pattern: svg.dia.w inside .fill + legend) ============ -->
+<section class="slide" id="request-path" data-chapter="Build" data-title="How one multi-agent request flows privately" data-sample>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Build · request path</div>
+    <h2 class="rv" style="--i:1">How one <b>multi-agent request flows privately</b></h2>
+    <p class="lede rv" style="--i:2">Every hop from user sign-in to grounded enterprise tools stays authenticated, encrypted, and inside private Google Cloud networking.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+    <svg class="dia w" viewBox="0 0 1312 248" role="img" aria-label="Left-to-right private multi-agent request flow: User authenticated by Cloud Identity enters via Global External Application Load Balancer with Cloud Armor, reaches Gemini Enterprise Root Agent, delegates over A2A and MCP across Shared VPC and Private Service Connect, and queries grounded data in BigQuery and AlloyDB inside a VPC Service Controls perimeter.">
+      <defs>
+        <marker id="rp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+      </defs>
+      <rect x="512" y="10" width="796" height="228" rx="16" class="box zone"/>
+      <text x="530" y="34" class="t2">PRIVATE GOOGLE CLOUD BOUNDARY · SHARED VPC + PSC + VPC-SC</text>
+      <g class="g-rv" style="--i:0">
+        <rect x="4" y="64" width="212" height="132" rx="14" class="box"/>
+        <use href="#ms-groups" x="20" y="84" width="36" height="36" class="ico"/>
+        <text x="66" y="100" class="b">User</text>
+        <text x="66" y="118" class="lbl">Cloud Identity</text>
+        <text x="20" y="156" class="lbl">OIDC token verified</text>
+        <text x="20" y="174" class="lbl">Zero static secrets</text>
+        <circle cx="26" cy="64" r="12" class="pin"/><text x="26" y="68.5" class="pin-t">1</text>
+      </g>
+      <path d="M216 130H257" class="flow" marker-end="url(#rp-arr)"/>
+      <g class="g-rv" style="--i:1">
+        <rect x="260" y="64" width="216" height="132" rx="14" class="box"/>
+        <use href="#gcp-lb" x="276" y="84" width="36" height="36"/>
+        <text x="322" y="100" class="b">External ALB</text>
+        <text x="322" y="118" class="lbl">Global + Cloud Armor</text>
+        <text x="276" y="156" class="lbl">TLS termination &amp; WAF</text>
+        <text x="276" y="174" class="lbl">DDoS &amp; rate policies</text>
+        <circle cx="282" cy="64" r="12" class="pin"/><text x="282" y="68.5" class="pin-t">2</text>
+      </g>
+      <path d="M476 130H525" class="flow" marker-end="url(#rp-arr)"/>
+      <g class="g-rv" style="--i:2">
+        <rect x="528" y="64" width="228" height="132" rx="14" class="box hl"/>
+        <use href="#gcp-vertex" x="544" y="84" width="36" height="36"/>
+        <text x="590" y="100" class="b">Root Agent</text>
+        <text x="590" y="118" class="lbl">Agent Platform</text>
+        <text x="544" y="156" class="lbl">Agent Gateway routing</text>
+        <text x="544" y="174" class="lbl">Model Armor checks</text>
+        <circle cx="550" cy="64" r="12" class="pin"/><text x="550" y="68.5" class="pin-t">3</text>
+      </g>
+      <path d="M756 130H793" class="flow" marker-end="url(#rp-arr)"/>
+      <g class="g-rv" style="--i:3">
+        <rect x="796" y="64" width="228" height="132" rx="14" class="box gcp"/>
+        <use href="#gcp-psc" x="812" y="84" width="36" height="36"/>
+        <text x="858" y="100" class="b">A2A &amp; MCP</text>
+        <text x="858" y="118" class="lbl">Shared VPC + PSC</text>
+        <text x="812" y="156" class="lbl">Private service calls</text>
+        <text x="812" y="174" class="lbl">Workload Identity auth</text>
+        <circle cx="818" cy="64" r="12" class="pin"/><text x="818" y="68.5" class="pin-t">4</text>
+      </g>
+      <path d="M1024 130H1061" class="flow" marker-end="url(#rp-arr)"/>
+      <g class="g-rv" style="--i:4">
+        <rect x="1064" y="64" width="228" height="132" rx="14" class="box"/>
+        <use href="#gcp-bigquery" x="1080" y="84" width="36" height="36"/>
+        <text x="1126" y="100" class="b">Grounded Data</text>
+        <text x="1126" y="118" class="lbl">BigQuery · AlloyDB</text>
+        <text x="1080" y="156" class="lbl">Inside VPC-SC boundary</text>
+        <text x="1080" y="174" class="lbl">Audit logged per query</text>
+        <circle cx="1086" cy="64" r="12" class="pin"/><text x="1086" y="68.5" class="pin-t">5</text>
+      </g>
+    </svg>
+    <div class="legend" style="--cols:5">
+      <div><b>1</b>User signs in via Cloud Identity with short-lived tokens</div>
+      <div><b>2</b>Global External ALB and Cloud Armor filter edge traffic</div>
+      <div><b>3</b>Agent Platform orchestrates Gemini 4 via Agent Gateway and Model Armor</div>
+      <div><b>4</b>Specialist A2A and MCP calls traverse Shared VPC and PSC</div>
+      <div><b>5</b>Grounded data and tools respond inside the VPC-SC perimeter</div>
+    </div>
+  </div>
+  <div class="callout rv" style="--i:4"><b>Zero public backends:</b> only the Global External Application Load Balancer holds a public IP; every agent and data store remains strictly private.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/multi-agent-private-networking-patterns">Multi-agent private networking patterns</a> · <a href="https://docs.cloud.google.com/vpc/docs/private-service-connect">Private Service Connect</a></div>
+</section>
+
+<!-- ============ 06 · ANIMATED WORKFLOW (pattern: [data-player] with 5 data-step stages) ============ -->
+<section class="slide" id="flow-player" data-chapter="Build" data-title="The private agent request path, step by step" data-sample>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Build · interactive walkthrough</div>
+    <h2 class="rv" style="--i:1">The private agent <b>request path, step by step</b></h2>
+  </div>
+  <div class="fill rv" style="--i:2">
+  <div class="player" data-player data-interval="1900" data-done="Complete flow: five private hops from Cloud Identity sign-in to grounded enterprise tools. Press Play to step through.">
+    <div class="player-bar">
+      <button type="button" class="iconbtn" data-act="toggle" aria-pressed="false"><svg aria-hidden="true"><use class="player-play" href="#ms-play"/><use class="player-pause" href="#ms-pause"/></svg><span>Play</span></button>
+      <button type="button" class="iconbtn" data-act="replay"><svg aria-hidden="true"><use href="#ms-replay"/></svg><span>Replay</span></button>
+      <div class="player-dots" aria-hidden="true"></div>
+      <p class="player-cap" aria-live="polite"></p>
+    </div>
+    <div class="dia-wrap">
+      <svg class="dia" viewBox="0 92 1260 282" role="img" aria-label="Animated five-step private request flow: Cloud Identity sign-in, Global External ALB with Cloud Armor, Gemini Enterprise Root Agent orchestration, A2A and MCP delegation over Shared VPC and Private Service Connect, and grounded response from BigQuery and AlloyDB with Cloud Logging audit trace.">
+        <defs><marker id="fp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker></defs>
+        <g data-step="1" data-cap="The user authenticates through Cloud Identity and passes a scoped OIDC token.">
+          <rect x="0" y="120" width="212" height="104" rx="14" class="box"/>
+          <use href="#ms-groups" x="16" y="148" width="38" height="38" class="ico"/>
+          <text x="64" y="166" class="b" style="font-size:14px">Sign in</text>
+          <text x="64" y="186" class="lbl">Cloud Identity</text>
+          <circle cx="22" cy="120" r="11" class="pin"/><text x="22" y="124.5" class="pin-t">1</text>
+        </g>
+        <g data-step="2" data-cap="Global External ALB and Cloud Armor enforce TLS, WAF rules, and DDoS protection.">
+          <path d="M212 172H259" class="flow" marker-end="url(#fp-arr)"/>
+          <rect x="262" y="120" width="212" height="104" rx="14" class="box"/>
+          <use href="#gcp-lb" x="278" y="148" width="38" height="38"/>
+          <text x="326" y="166" class="b" style="font-size:14px">Inspect edge</text>
+          <text x="326" y="186" class="lbl">ALB + Cloud Armor</text>
+          <circle cx="284" cy="120" r="11" class="pin"/><text x="284" y="124.5" class="pin-t">2</text>
+        </g>
+        <g data-step="3" data-cap="Gemini Enterprise Agent Platform evaluates intent through Agent Gateway and Model Armor.">
+          <path d="M474 172H521" class="flow" marker-end="url(#fp-arr)"/>
+          <rect x="524" y="120" width="212" height="104" rx="14" class="box hl"/>
+          <use href="#gcp-vertex" x="540" y="148" width="38" height="38"/>
+          <text x="588" y="166" class="b" style="font-size:14px">Orchestrate</text>
+          <text x="588" y="186" class="lbl">Agent Platform</text>
+          <circle cx="546" cy="120" r="11" class="pin"/><text x="546" y="124.5" class="pin-t">3</text>
+        </g>
+        <g data-step="4" data-cap="A2A subagents and MCP tool servers communicate privately over Shared VPC and PSC.">
+          <path d="M736 172H783" class="flow" marker-end="url(#fp-arr)"/>
+          <rect x="786" y="120" width="212" height="104" rx="14" class="box gcp"/>
+          <use href="#gcp-psc" x="802" y="148" width="38" height="38"/>
+          <text x="850" y="166" class="b" style="font-size:14px">A2A &amp; MCP</text>
+          <text x="850" y="186" class="lbl">Shared VPC + PSC</text>
+          <circle cx="808" cy="120" r="11" class="pin"/><text x="808" y="124.5" class="pin-t">4</text>
+        </g>
+        <g data-step="5" data-cap="Grounded data returns from BigQuery and AlloyDB inside VPC-SC, with full Cloud Logging telemetry.">
+          <path d="M998 172H1045" class="flow" marker-end="url(#fp-arr)"/>
+          <rect x="1048" y="120" width="212" height="104" rx="14" class="box"/>
+          <use href="#gcp-bigquery" x="1064" y="148" width="38" height="38"/>
+          <text x="1112" y="166" class="b" style="font-size:14px">Ground &amp; reply</text>
+          <text x="1112" y="186" class="lbl">BigQuery · VPC-SC</text>
+          <circle cx="1070" cy="120" r="11" class="pin"/><text x="1070" y="124.5" class="pin-t">5</text>
+          <path d="M1154 224V294H106V227" class="flow" marker-end="url(#fp-arr)"/>
+          <path d="M630 294V308" class="ln thin" stroke-dasharray="4 4"/>
+          <rect x="464" y="310" width="332" height="52" rx="12" class="box gcp"/>
+          <use href="#gcp-logging" x="480" y="320" width="32" height="32"/>
+          <text x="522" y="334" class="b" style="font-size:13px">Cited response &amp; audit trace</text>
+          <text x="522" y="351" class="lbl">Cloud Logging &amp; Cloud Monitoring</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/multi-agent-private-networking-patterns">Multi-agent private networking patterns</a> · <a href="https://docs.cloud.google.com/architecture/agentic-ai-overview">Agentic AI architecture overview</a></div>
+</section>
+
+<!-- ============ 07 · RUNTIME COMPARISON (pattern: roomy table with icon headers) ============ -->
+<section class="slide" id="runtime-choice" data-chapter="Build" data-title="Choosing where agents and tools run" data-sample>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Build · compute trade-offs</div>
+    <h2 class="rv" style="--i:1">Choosing <b>where agents and tools run</b></h2>
+    <p class="lede rv" style="--i:2">All four runtimes attach to Shared VPC and Workload Identity. Pick the lowest overhead that fits.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <table class="t roomy">
+    <thead>
+      <tr>
+        <th style="width:16%">Criterion</th>
+        <th><svg aria-hidden="true"><use href="#gcp-vertex"/></svg>Agent Platform Runtime</th>
+        <th><svg aria-hidden="true"><use href="#gcp-run"/></svg>Cloud Run</th>
+        <th><svg aria-hidden="true"><use href="#gcp-gke"/></svg>GKE Autopilot</th>
+        <th><svg aria-hidden="true"><use href="#gcp-compute"/></svg>Compute Engine</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>You manage</td>
+        <td data-label="Agent Platform Runtime">Sessions, Memory Bank &amp; tools</td>
+        <td data-label="Cloud Run">Containers &amp; revisions</td>
+        <td data-label="GKE Autopilot">Pod specs &amp; K8s API</td>
+        <td data-label="Compute Engine">VM OS &amp; patching</td>
+      </tr>
+      <tr>
+        <td>Scaling</td>
+        <td data-label="Agent Platform Runtime"><span class="yes">Sub-second cold starts</span></td>
+        <td data-label="Cloud Run">Requests, <span class="yes">scale to zero</span></td>
+        <td data-label="GKE Autopilot">Pods &amp; GPU pools</td>
+        <td data-label="Compute Engine">Instance groups</td>
+      </tr>
+      <tr>
+        <td>Network</td>
+        <td data-label="Agent Platform Runtime">PSC &amp; Agent Gateway</td>
+        <td data-label="Cloud Run">Direct VPC &amp; PSC</td>
+        <td data-label="GKE Autopilot">VPC-native private</td>
+        <td data-label="Compute Engine">Shared VPC subnet</td>
+      </tr>
+      <tr>
+        <td>Best fit</td>
+        <td data-label="Agent Platform Runtime">Code Execution &amp; ADK agents</td>
+        <td data-label="Cloud Run">Stateless agents &amp; MCP</td>
+        <td data-label="GKE Autopilot">Multi-agent meshes</td>
+        <td data-label="Compute Engine">Custom OS workloads</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout rv" style="--i:4"><b>Well-Architected default:</b> start with Agent Platform Runtime or Cloud Run; choose GKE Autopilot or Compute Engine only for deeper control.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview">Gemini Enterprise Agent Platform overview</a> · <a href="https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run">What is Cloud Run?</a> · <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview">GKE Autopilot overview</a></div>
+</section>
+
+<!-- ============ 08 · RESOURCE-LEVEL ARCHITECTURE (pattern: Org, Shared VPC, PSC, VPC-SC, Security strip) ============ -->
+<section class="slide" id="reference-architecture" data-chapter="Govern" data-title="Reference architecture: Shared VPC, PSC, and VPC-SC" data-sample>
+  <div class="head" style="margin-bottom:10px">
+    <div class="eyebrow rv" style="--i:0">Reference architecture · resource level</div>
+    <h2 class="compact rv" style="--i:1">Shared VPC, Private Service Connect, and <b>VPC Service Controls</b></h2>
+  </div>
+  <div class="dia-wrap rv" style="--i:2">
+    <svg class="dia" viewBox="0 0 1312 548" role="img" aria-label="Resource-level Google Cloud reference architecture: Users connect via Global External Application Load Balancer and Cloud Armor into a Shared VPC Host Project with Global VPC, Regional Subnets, Cloud NGFW, Private Service Connect, Secure Web Proxy, Cloud NAT, and Cloud DNS. An attached AI Workloads Service Project runs Cloud Run root agents, GKE Autopilot A2A subagents, and enterprise MCP tools with zero public IPs, connecting over Private Service Connect into a VPC Service Controls perimeter enclosing Gemini Enterprise Agent Platform with Gemini 4, BigQuery, AlloyDB, and Cloud Storage. IAM, Workload Identity, Cloud KMS, Secret Manager, Security Command Center, Cloud Logging, and Cloud Monitoring govern the entire organization.">
+      <defs>
+        <marker id="ra-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+        <marker id="ra-arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead warn"/></marker>
+      </defs>
+
+      <!-- Edge & external column (x=0..156) -->
+      <g class="g-rv" style="--i:0">
+        <rect x="0" y="32" width="156" height="86" rx="12" class="box"/>
+        <use href="#ms-groups" x="12" y="44" width="28" height="28" class="ico"/>
+        <text x="48" y="58" class="b">Users &amp; Apps</text>
+        <text x="48" y="75" class="lbl">Cloud Identity</text>
+        <text x="12" y="104" class="lbl">HTTPS · OIDC / IAP</text>
+
+        <rect x="0" y="156" width="156" height="120" rx="12" class="box hl"/>
+        <use href="#gcp-lb" x="12" y="168" width="28" height="28"/>
+        <text x="48" y="182" class="b">External ALB</text>
+        <text x="48" y="198" class="lbl">Global edge</text>
+        <use href="#gcp-armor" x="12" y="218" width="26" height="26"/>
+        <text x="46" y="232" class="b">Cloud Armor</text>
+        <text x="46" y="248" class="lbl">WAF + DDoS</text>
+
+        <rect x="0" y="324" width="156" height="74" rx="12" class="box warnz"/>
+        <use href="#ms-public" x="12" y="336" width="26" height="26" class="ico"/>
+        <text x="46" y="350" class="b">Approved SaaS</text>
+        <text x="46" y="366" class="lbl">FQDN allow-list</text>
+        <text x="12" y="386" class="lbl">Egress via SWP only</text>
+      </g>
+
+      <!-- Outer Organization / Folder boundary (x=188..1312) -->
+      <rect x="188" y="0" width="1124" height="548" rx="16" class="box zone"/>
+      <use href="#gcp-org" x="202" y="10" width="22" height="22"/>
+      <text x="232" y="26" class="t2">ORGANIZATION · PRODUCTION AI FOLDER</text>
+
+      <!-- Zone A: Shared VPC Host Project (x=204..524) -->
+      <g class="g-rv" style="--i:1">
+        <rect x="204" y="42" width="320" height="392" rx="14" class="box zone2"/>
+        <use href="#gcp-vpc" x="216" y="49" width="20" height="20"/>
+        <text x="242" y="64" class="t2">SHARED VPC HOST PROJECT</text>
+        <text x="216" y="87" class="lbl">Global VPC · us-central1 &amp; us-east4 subnets</text>
+
+        <rect x="216" y="96" width="296" height="324" rx="10" class="box sub"/>
+        <rect x="228" y="108" width="272" height="52" rx="9" class="box"/>
+        <use href="#gcp-fw" x="238" y="119" width="30" height="30"/>
+        <text x="276" y="131" class="b" style="font-size:12.5px">Cloud NGFW</text>
+        <text x="276" y="148" class="lbl">L7 inspection &amp; firewall policy</text>
+
+        <rect x="228" y="170" width="272" height="52" rx="9" class="box gcp"/>
+        <use href="#gcp-psc" x="238" y="181" width="30" height="30"/>
+        <text x="276" y="193" class="b" style="font-size:12.5px">Private Service Connect</text>
+        <text x="276" y="210" class="lbl">PSC endpoints &amp; interfaces</text>
+
+        <rect x="228" y="232" width="272" height="52" rx="9" class="box"/>
+        <use href="#gcp-netsec" x="238" y="243" width="30" height="30"/>
+        <text x="276" y="255" class="b" style="font-size:12.5px">Secure Web Proxy</text>
+        <text x="276" y="272" class="lbl">TLS egress FQDN allow-list</text>
+
+        <rect x="228" y="294" width="272" height="52" rx="9" class="box"/>
+        <use href="#gcp-nat" x="238" y="305" width="30" height="30"/>
+        <text x="276" y="317" class="b" style="font-size:12.5px">Cloud NAT</text>
+        <text x="276" y="334" class="lbl">Managed private egress IPs</text>
+
+        <rect x="228" y="356" width="272" height="52" rx="9" class="box"/>
+        <use href="#gcp-dns" x="238" y="367" width="30" height="30"/>
+        <text x="276" y="379" class="b" style="font-size:12.5px">Cloud DNS</text>
+        <text x="276" y="396" class="lbl">Private zones &amp; DNS peering</text>
+      </g>
+
+      <!-- Zone B: Service Project — AI Workloads (x=554..890) -->
+      <g class="g-rv" style="--i:2">
+        <rect x="554" y="42" width="336" height="392" rx="14" class="box gcp"/>
+        <use href="#gcp-project" x="566" y="49" width="20" height="20"/>
+        <text x="592" y="64" class="t2">SERVICE PROJECT · AI WORKLOADS</text>
+        <text x="566" y="87" class="lbl">Attached to Shared VPC · Zero public IPs</text>
+
+        <rect x="566" y="96" width="312" height="324" rx="10" class="box sub"/>
+        <text x="578" y="114" class="lbl">Regional Subnet (us-central1) · Direct VPC</text>
+
+        <rect x="578" y="126" width="288" height="76" rx="10" class="box hl"/>
+        <use href="#gcp-run" x="590" y="138" width="32" height="32"/>
+        <text x="630" y="152" class="b" style="font-size:12.5px">Root Agent Runtime</text>
+        <text x="630" y="169" class="lbl">Cloud Run · Direct VPC egress</text>
+        <text x="590" y="191" class="lbl">Session routing &amp; guardrail enforcement</text>
+
+        <rect x="578" y="224" width="288" height="76" rx="10" class="box"/>
+        <use href="#gcp-gke" x="590" y="236" width="32" height="32"/>
+        <text x="630" y="250" class="b" style="font-size:12.5px">Specialist Agents (A2A)</text>
+        <text x="630" y="267" class="lbl">GKE Autopilot · Private cluster</text>
+        <text x="590" y="289" class="lbl">Domain subagents over private mTLS</text>
+
+        <rect x="578" y="322" width="288" height="76" rx="10" class="box"/>
+        <use href="#gcp-cat-integration" x="590" y="334" width="32" height="32"/>
+        <text x="630" y="348" class="b" style="font-size:12.5px">Enterprise MCP Tools</text>
+        <text x="630" y="365" class="lbl">Internal connectors &amp; APIs</text>
+        <text x="590" y="387" class="lbl">Least-privilege scoped tool execution</text>
+      </g>
+
+      <!-- Zone C: VPC Service Controls Perimeter (x=920..1296) -->
+      <g class="g-rv" style="--i:3">
+        <rect x="920" y="42" width="376" height="392" rx="14" class="box warnz"/>
+        <use href="#gcp-vpcsc" x="932" y="49" width="20" height="20"/>
+        <text x="958" y="64" class="t2">VPC SERVICE CONTROLS PERIMETER</text>
+        <text x="932" y="87" class="lbl">Exfiltration boundary · Context-aware ingress</text>
+
+        <rect x="932" y="100" width="352" height="70" rx="10" class="box hl"/>
+        <use href="#gcp-vertex" x="944" y="116" width="36" height="36"/>
+        <text x="990" y="131" class="b" style="font-size:12.5px">Agent Platform &amp; Gemini 4</text>
+        <text x="990" y="149" class="lbl">Model Garden · Agent Runtime · Grounding</text>
+
+        <rect x="932" y="182" width="352" height="70" rx="10" class="box"/>
+        <use href="#gcp-bigquery" x="944" y="198" width="36" height="36"/>
+        <text x="990" y="213" class="b" style="font-size:12.5px">BigQuery</text>
+        <text x="990" y="231" class="lbl">Governed analytics &amp; vector indexes</text>
+
+        <rect x="932" y="264" width="352" height="70" rx="10" class="box"/>
+        <use href="#gcp-alloydb" x="944" y="280" width="36" height="36"/>
+        <text x="990" y="295" class="b" style="font-size:12.5px">AlloyDB for PostgreSQL</text>
+        <text x="990" y="313" class="lbl">Operational memory &amp; checkpoints</text>
+
+        <rect x="932" y="346" width="352" height="70" rx="10" class="box"/>
+        <use href="#gcp-storage" x="944" y="362" width="36" height="36"/>
+        <text x="990" y="377" class="b" style="font-size:12.5px">Cloud Storage</text>
+        <text x="990" y="395" class="lbl">CMEK-encrypted corpora &amp; artifacts</text>
+      </g>
+
+      <!-- Bottom Strip: Security, Identity & Observability (x=204..1296, y=454..536) -->
+      <g class="g-rv" style="--i:4">
+        <rect x="204" y="454" width="1092" height="82" rx="12" class="box grey"/>
+        <text x="218" y="472" class="t2">SECURITY, IDENTITY &amp; OBSERVABILITY CONTROL PLANE</text>
+
+        <rect x="216" y="480" width="172" height="46" rx="8" class="box"/>
+        <use href="#gcp-iam" x="224" y="491" width="24" height="24"/>
+        <text x="254" y="500" class="b" style="font-size:12px">Cloud IAM</text>
+        <text x="254" y="516" class="lbl">Least privilege</text>
+
+        <rect x="395" y="480" width="172" height="46" rx="8" class="box"/>
+        <use href="#gcp-wif" x="403" y="491" width="24" height="24"/>
+        <text x="433" y="500" class="b" style="font-size:12px">Workload ID</text>
+        <text x="433" y="516" class="lbl">Keyless tokens</text>
+
+        <rect x="574" y="480" width="172" height="46" rx="8" class="box"/>
+        <use href="#gcp-kms" x="582" y="491" width="24" height="24"/>
+        <text x="612" y="500" class="b" style="font-size:12px">Cloud KMS</text>
+        <text x="612" y="516" class="lbl">CMEK key control</text>
+
+        <rect x="753" y="480" width="172" height="46" rx="8" class="box"/>
+        <use href="#gcp-secret" x="761" y="491" width="24" height="24"/>
+        <text x="791" y="500" class="b" style="font-size:12px">Secret Manager</text>
+        <text x="791" y="516" class="lbl">Rotated creds</text>
+
+        <rect x="932" y="480" width="172" height="46" rx="8" class="box"/>
+        <use href="#gcp-scc" x="940" y="491" width="24" height="24"/>
+        <text x="970" y="500" class="b" style="font-size:12px">Cloud SCC</text>
+        <text x="970" y="516" class="lbl">Posture &amp; threats</text>
+
+        <rect x="1111" y="480" width="173" height="46" rx="8" class="box"/>
+        <use href="#gcp-logging" x="1119" y="492" width="22" height="22"/>
+        <use href="#gcp-monitoring" x="1143" y="492" width="22" height="22"/>
+        <text x="1171" y="500" class="b" style="font-size:12px">Observability</text>
+        <text x="1171" y="516" class="lbl">Logs · Metrics</text>
+      </g>
+
+      <!-- Orthogonal connectors routed strictly through 24-32px gutters -->
+      <path d="M78 118V153" class="flow" marker-end="url(#ra-arr)"/>
+      <path d="M156 214H172V134H225" class="flow" marker-end="url(#ra-arr)"/>
+      <path d="M500 144H575" class="flow" marker-end="url(#ra-arr)"/>
+      <path d="M722 202V221" class="ln" marker-end="url(#ra-arr)"/>
+      <path d="M722 300V319" class="ln" marker-end="url(#ra-arr)"/>
+      <!-- Service Project -> PSC/VPC-SC spine in gutter x=905 -->
+      <path d="M866 164H905" class="flow"/>
+      <path d="M866 262H905" class="flow"/>
+      <path d="M866 360H905" class="flow"/>
+      <path d="M905 135V381" class="flow"/>
+      <path d="M905 135H929" class="flow" marker-end="url(#ra-arr)"/>
+      <path d="M905 217H929" class="flow" marker-end="url(#ra-arr)"/>
+      <path d="M905 299H929" class="flow" marker-end="url(#ra-arr)"/>
+      <path d="M905 381H929" class="flow" marker-end="url(#ra-arr)"/>
+      <!-- Controlled egress: Service Project -> Secure Web Proxy -> Approved SaaS -->
+      <path d="M578 258H503" class="flow warn" marker-end="url(#ra-arr-w)"/>
+      <path d="M228 258H172V360H159" class="flow warn" marker-end="url(#ra-arr-w)"/>
+      <!-- Security/Ops control plane links across y=434..454 gap -->
+      <path d="M364 454V436" class="ln thin" stroke-dasharray="3 3"/>
+      <path d="M722 454V436" class="ln thin" stroke-dasharray="3 3"/>
+      <path d="M1108 454V436" class="ln thin" stroke-dasharray="3 3"/>
+
+      <!-- Numbered pins (1..6) in clean gutter coordinates -->
+      <g>
+        <circle cx="78" cy="136" r="11" class="pin"/><text x="78" y="140.5" class="pin-t">1</text>
+        <circle cx="172" cy="174" r="11" class="pin"/><text x="172" y="178.5" class="pin-t">2</text>
+        <circle cx="539" cy="144" r="11" class="pin"/><text x="539" y="148.5" class="pin-t">3</text>
+        <circle cx="905" cy="190" r="11" class="pin"/><text x="905" y="194.5" class="pin-t">4</text>
+        <circle cx="172" cy="310" r="11" class="pin"/><text x="172" y="314.5" class="pin-t">5</text>
+        <circle cx="722" cy="444" r="11" class="pin"/><text x="722" y="448.5" class="pin-t">6</text>
+      </g>
+    </svg>
+  </div>
+  <div class="legend rv" style="--i:3;--cols:6">
+    <div><b>1</b>Users authenticate via Cloud Identity and hit Global External ALB + Cloud Armor</div>
+    <div><b>2</b>Cloud NGFW inspects ingress inside the Shared VPC Host Project</div>
+    <div><b>3</b>Root, A2A, and MCP workloads run privately in the attached Service Project</div>
+    <div><b>4</b>Workloads reach Agent Platform, BigQuery, AlloyDB, and Storage via PSC inside VPC-SC</div>
+    <div><b>5</b>Approved external egress leaves only through Secure Web Proxy and Cloud NAT</div>
+    <div><b>6</b>IAM, Workload Identity, KMS, Secret Manager, SCC, and Logging govern all projects</div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/multi-agent-private-networking-patterns">Multi-agent private networking patterns</a> · <a href="https://docs.cloud.google.com/vpc/docs/shared-vpc">Shared VPC</a> · <a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls</a></div>
+</section>
+
+<!-- ============ 09 · EVIDENCE / POSTURE (pattern: KPI cards + ticks + warn callout) ============ -->
+<section class="slide" id="posture" data-chapter="Govern" data-title="Defense-in-depth aligned to Well-Architected AI &amp; ML" data-sample>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Govern · defense in depth</div>
+    <h2 class="rv" style="--i:1">Defense-in-depth aligned to <b>Well-Architected AI &amp; ML</b></h2>
+    <p class="lede rv" style="--i:2">These guarantees follow directly from Shared VPC, PSC, and VPC-SC boundaries rather than manual checklists.</p>
+  </div>
+  <div class="split rv" style="--i:3">
+    <div class="stack">
+      <div class="grid g3">
+        <div class="card"><div class="kpi">0<small>public</small></div><p style="margin-top:10px">Backend IPs exposed on runtimes or data stores.</p></div>
+        <div class="card"><div class="kpi">3<small>layers</small></div><p style="margin-top:10px">Policy, architectural isolation, and detective controls.</p></div>
+        <div class="card"><div class="kpi">6<small>pillars</small></div><p style="margin-top:10px">Well-Architected pillars checked before release.</p></div>
+      </div>
+      <ul class="ticks">
+        <li>Workload Identity removes static service account keys.</li>
+        <li>Cloud KMS CMEK keeps encryption keys under Cymbal control.</li>
+        <li>VPC Service Controls blocks cross-project API data exfiltration.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-vpcsc"/></svg><h4>Enforced at deploy time</h4></div><p>Org Policies and VPC-SC block public IPs and enforce private ingress automatically.</p></div>
+      <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-scc"/></svg><h4>Continuously verified</h4></div><p>Security Command Center flags misconfigurations, threats, and compliance drift.</p></div>
+      <div class="callout warn"><b>Watch-out:</b> restrict external egress via Secure Web Proxy, and gate <span class="tag pv">Preview</span> AI features in non-prod folders first.</div>
+    </div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml">Well-Architected AI &amp; ML perspective</a> · <a href="https://docs.cloud.google.com/security-command-center/docs/concepts-security-command-center-overview">Security Command Center overview</a></div>
+</section>
+
+<!-- ============ 10 · DECISION GUIDE (pattern: SVG decision tree + guidance cards) ============ -->
+<section class="slide" id="decision-guide" data-chapter="Govern" data-title="Which agentic pattern fits your workload" data-sample>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Govern · pattern selection</div>
+    <h2 class="rv" style="--i:1">Two questions pick the <b>right agentic pattern</b></h2>
+    <p class="lede rv" style="--i:2">Start with the simplest pattern that meets latency and tool-isolation goals. All three share the same private network foundation.</p>
+  </div>
+  <div class="split wide rv" style="--i:3">
+    <div class="dia-wrap">
+      <svg class="dia" viewBox="0 0 620 376" role="img" aria-label="Decision tree for agentic patterns: Do multiple specialist agents need to coordinate via A2A or MCP? If yes, choose Multi-Agent A2A on GKE Autopilot or Agent Platform Runtime. If no, does the workload need custom workflow logic and write-capable tools? If yes, choose Single-Agent ADK on Cloud Run. If no, choose Grounded Enterprise Search on Agent Platform RAG Engine.">
+        <defs><marker id="dg-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead"/></marker></defs>
+        <g class="g-rv" style="--i:0"><rect x="56" y="0" width="212" height="40" rx="20" class="box solid"/><text x="162" y="25" class="c inv b">New agentic workload</text></g>
+        <path d="M162 40V85" class="ln" marker-end="url(#dg-arr)"/>
+        <g class="g-rv" style="--i:1"><rect x="8" y="88" width="308" height="62" rx="12" class="box q"/><text x="162" y="114" class="c b">Multiple specialist agents</text><text x="162" y="134" class="c b">coordinating via A2A or MCP?</text></g>
+        <path d="M316 119H353" class="ln" marker-end="url(#dg-arr)"/><text x="334" y="110" class="c lbl">Yes</text>
+        <g class="g-rv" style="--i:2"><rect x="356" y="88" width="256" height="62" rx="12" class="box hl"/><use href="#gcp-gke" x="368" y="101" width="36" height="36"/><text x="412" y="115" class="b" style="font-size:13.5px">Multi-Agent A2A</text><text x="412" y="134" class="lbl">GKE Autopilot / Agent Runtime</text></g>
+        <path d="M162 150V195" class="ln" marker-end="url(#dg-arr)"/><text x="174" y="177" class="lbl">No</text>
+        <g class="g-rv" style="--i:3"><rect x="8" y="198" width="308" height="62" rx="12" class="box q"/><text x="162" y="224" class="c b">Custom workflow logic and</text><text x="162" y="244" class="c b">write-capable tool APIs?</text></g>
+        <path d="M316 229H353" class="ln" marker-end="url(#dg-arr)"/><text x="334" y="220" class="c lbl">Yes</text>
+        <g class="g-rv" style="--i:4"><rect x="356" y="198" width="256" height="62" rx="12" class="box hl"/><use href="#gcp-run" x="368" y="211" width="36" height="36"/><text x="412" y="225" class="b" style="font-size:13.5px">Single-Agent ADK</text><text x="412" y="244" class="lbl">Cloud Run + Direct VPC</text></g>
+        <path d="M162 260V305" class="ln" marker-end="url(#dg-arr)"/><text x="174" y="287" class="lbl">No</text>
+        <g class="g-rv" style="--i:5"><rect x="8" y="308" width="308" height="62" rx="12" class="box hl"/><use href="#gcp-vertex" x="22" y="321" width="36" height="36"/><text x="68" y="335" class="b" style="font-size:13.5px">Grounded Enterprise Search</text><text x="68" y="354" class="lbl">Agent Platform + RAG Engine</text></g>
+      </svg>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#ms-search"/></svg><h4>Start with grounding</h4></div><p>Use Agent Platform RAG Engine first when teams only need cited enterprise answers without side effects.</p></div>
+      <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#ms-hub"/></svg><h4>Add A2A deliberately</h4></div><p>Introduce multi-agent orchestration when distinct business domains need isolated tool permissions.</p></div>
+      <div class="callout"><b>Shared guardrails:</b> every pattern inherits the same Shared VPC, PSC, Workload Identity, and Cloud Logging controls.</div>
+    </div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/agentic-ai-overview">Agentic AI architecture overview</a> · <a href="https://docs.cloud.google.com/architecture/multi-agent-private-networking-patterns">Multi-agent private networking patterns</a></div>
+</section>
+
+<!-- ============ 11 · CUSTOMER VOICE (pattern: serif quote + persona + Before/After) ============ -->
+<section class="slide brief" id="customer-voice" data-chapter="Operate" data-title="What changes for platform and AI teams" data-sample data-nosource>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Operate · team impact</div>
+    <h2 class="rv" style="--i:1">What changes for <b>platform and AI teams</b></h2>
+    <p class="lede rv" style="--i:2">Standardized Shared VPC, PSC, and Workload Identity boundaries eliminate repetitive security sign-offs for Cymbal Financial.</p>
+  </div>
+  <div class="split narrow rv" style="--i:3">
+    <div class="stack" style="justify-content:center;gap:28px">
+      <p class="quote">Every AI pilot used to stand up its own VPC, public endpoint, and static service key. Now teams deploy onto approved private guardrails from day one.</p>
+      <div class="persona"><div class="av"><svg aria-hidden="true"><use href="#ms-person"/></svg></div><div><b>Platform security architect</b><span>Illustrative persona</span></div></div>
+    </div>
+    <div class="vs">
+      <div class="card"><span class="num">Before</span><ul class="ticks x"><li>Siloed VPCs and ad-hoc firewall rules per team</li><li>Public model endpoints and unmanaged egress</li><li>Static JSON service account keys in pipelines</li></ul></div>
+      <div class="mid">VS</div>
+      <div class="card tint"><span class="num">After</span><ul class="ticks"><li>Shared VPC with central Cloud NGFW and PSC</li><li>Private endpoints enclosed in VPC-SC perimeters</li><li>Short-lived Workload Identity tokens and audit logs</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 · NEXT STEPS (pattern: 3-phase 90-day track + decision cards) ============ -->
+<section class="slide" id="next-steps" data-chapter="Next steps" data-title="A 90-day rollout from foundation to production" data-sample data-nosource>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Next steps · rollout plan</div>
+    <h2 class="rv" style="--i:1">A <b>90-day rollout</b> from foundation to production</h2>
+    <p class="lede rv" style="--i:2">Three thirty-day waves expand scope only after security, reliability, and cost gates pass.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="track lg" style="--cols:3">
+    <div class="card stop"><span class="pin">1</span><svg class="ic" aria-hidden="true"><use href="#gcp-org"/></svg><span class="when">Days 1–30</span><h4>Foundation &amp; Shared VPC</h4><p>Configure folders, Org Policies, Shared VPC Host Project, Cloud DNS, and Cloud KMS.</p></div>
+    <div class="card stop"><span class="pin">2</span><svg class="ic" aria-hidden="true"><use href="#gcp-vertex"/></svg><span class="when">Days 31–60</span><h4>Pilot Agent + PSC &amp; VPC-SC</h4><p>Deploy one grounded ADK agent on Agent Platform Runtime with PSC and dry-run VPC-SC.</p></div>
+    <div class="card stop"><span class="pin">3</span><svg class="ic" aria-hidden="true"><use href="#gcp-scc"/></svg><span class="when">Days 61–90</span><h4>Multi-Region Scale &amp; SCC Ops</h4><p>Enforce VPC-SC, add dual-region resilience, and wire Security Command Center alerts.</p></div>
+  </div>
+  </div>
+  <div class="grid g2 rv" style="--i:4">
+    <div class="card tint"><span class="num">Decisions to start</span><ul class="ticks sm"><li>Target folder, CIDR ranges, and CMEK key ownership</li><li>Pilot owner and approved grounding data sources</li></ul></div>
+    <div class="card tint"><span class="num">Gate deliverables</span><ul class="ticks sm"><li>Terraform landing zone modules in Cloud Build</li><li>Well-Architected scorecard and security sign-off</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 13 · REFERENCES (pattern: verification stamp + 4 grouped cards) ============ -->
+<section class="slide" id="references" data-chapter="Next steps" data-title="References" data-sample>
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">References</div>
+    <h2 class="rv" style="--i:1">Every claim, <b>traceable to official documentation</b></h2>
+    <div class="rv" style="--i:2;margin-top:16px"><span class="stamp"><svg aria-hidden="true"><use href="#ms-check"/></svg>Verified against official Google Cloud documentation · 29 November 2026</span></div>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="refs">
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-org"/></svg>Foundations &amp; Framework</h4><ul>
+      <li><a href="https://docs.cloud.google.com/architecture/landing-zones">Landing zone design in Google Cloud</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml">Well-Architected AI and ML perspective</a> <span>Well-Architected</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-vertex"/></svg>Agent Platform &amp; Runtimes</h4><ul>
+      <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview">Gemini Enterprise Agent Platform overview</a> <span>Agent Platform</span></li>
+      <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models">Google models (Gemini 4, 3.8 Flash, Gemma)</a> <span>Model Garden</span></li>
+      <li><a href="https://docs.cloud.google.com/architecture/agentic-ai-overview">Agentic AI architecture overview</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run">What is Cloud Run?</a> <span>Cloud Run</span></li>
+      <li><a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview">GKE Autopilot overview</a> <span>GKE</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-vpc"/></svg>Private Networking</h4><ul>
+      <li><a href="https://docs.cloud.google.com/architecture/multi-agent-private-networking-patterns">Multi-agent private networking patterns</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/vpc/docs/shared-vpc">Shared VPC overview</a> <span>VPC</span></li>
+      <li><a href="https://docs.cloud.google.com/vpc/docs/private-service-connect">Private Service Connect</a> <span>VPC</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-scc"/></svg>Security, Governance &amp; Icons</h4><ul>
+      <li><a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls overview</a> <span>VPC-SC</span></li>
+      <li><a href="https://docs.cloud.google.com/security-command-center/docs/concepts-security-command-center-overview">Security Command Center overview</a> <span>SCC</span></li>
+      <li><a href="https://cloud.google.com/products#product-launch-stages">Google Cloud product launch stages</a> <span>Google Cloud</span></li>
+      <li><a href="https://cloud.google.com/icons">Official Google Cloud icons</a> <span>Architecture Center</span></li>
+    </ul></div>
+  </div>
+  </div>
+</section>
+
+<!-- SLIDES:END -->
+    </div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="counter" id="counter" aria-hidden="true"></div>
+    <nav class="progress" id="progress" aria-label="Chapters"></nav>
+    <div class="navgroup">
+      <button class="navbtn" id="prev" type="button" aria-label="Previous slide"><svg aria-hidden="true"><use href="#ms-prev"/></svg>Previous</button>
+      <button class="navbtn primary" id="next" type="button" aria-label="Next slide">Next<svg aria-hidden="true"><use href="#ms-next"/></svg></button>
+    </div>
+  </footer>
+
+  <div class="menu" id="menu" role="dialog" aria-label="All slides" aria-modal="false"><div class="menu-grid" id="menuGrid"></div></div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<!-- ICON-SPRITE:START -->
+<svg xmlns="http://www.w3.org/2000/svg" id="icon-sprite" class="icon-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ph" viewBox="0 0 24 24" data-src="placeholder: official icon unavailable"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-dasharray="3 2.5"/><path d="M8 12h8" stroke="currentColor"/></symbol>
+</defs></svg>
+<!-- ICON-SPRITE:END -->
+<script>
+/* Deck engine: 16:9 stage scaling, chapters, slide menu, keyboard/touch, hash deep links,
+   full screen, Cloud Daylight/Night theme toggle, print, reduced motion, [data-player].
+   window.deck exposes a small API for QA scripts. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const stage = $("#stage");
+  const slides = Array.from(document.querySelectorAll(".stage > .slide"));
+  const prevBtn = $("#prev"), nextBtn = $("#next"), counter = $("#counter"), chapterTag = $("#chapterTag");
+  const progress = $("#progress"), menu = $("#menu"), menuGrid = $("#menuGrid"), menuBtn = $("#menuBtn");
+  const themeBtn = $("#themeBtn"), fsBtn = $("#fsBtn"), live = $("#live"), toast = $("#toast");
+  const narrow = window.matchMedia("(max-width: 860px)");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const themeKey = "deck-theme:" + location.pathname;
+  const pad = (n) => String(n).padStart(2, "0");
+  const pageMode = document.documentElement.getAttribute("data-mode") === "page";
+  let cur = 0, toastTimer = null;
+
+  function showToast(msg) {
+    toast.textContent = msg; toast.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+
+  slides.forEach((s, i) => {
+    if (!s.id) s.id = "s" + (i + 1);
+    const c = document.createElement("div");
+    c.className = "corner"; c.setAttribute("aria-hidden", "true");
+    c.textContent = pad(i + 1) + " / " + pad(slides.length);
+    s.appendChild(c);
+    s.setAttribute("role", "group");
+    s.setAttribute("aria-roledescription", "slide");
+    s.setAttribute("aria-label", (i + 1) + " of " + slides.length + ": " + (s.dataset.title || ""));
+  });
+
+  const chapters = [];
+  slides.forEach((s, i) => {
+    const name = s.dataset.chapter || "";
+    let ch = chapters[chapters.length - 1];
+    if (!ch || ch.name !== name) { ch = { name, start: i, items: [] }; chapters.push(ch); }
+    ch.items.push(i);
+  });
+  chapters.forEach((ch, ci) => {
+    const b = document.createElement("button");
+    b.className = "seg"; b.type = "button"; b.title = ch.name;
+    b.style.setProperty("--n", ch.items.length);
+    const bar = document.createElement("div"); bar.className = "bar"; bar.appendChild(document.createElement("i"));
+    const lbl = document.createElement("span"); lbl.textContent = ch.name;
+    b.append(bar, lbl);
+    b.addEventListener("click", () => go(ch.start));
+    progress.appendChild(b); ch.el = b;
+    const col = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = pad(ci + 1) + " · " + ch.name;
+    const ol = document.createElement("ol");
+    ch.items.forEach((i) => {
+      const li = document.createElement("li"), it = document.createElement("button"), n = document.createElement("span");
+      it.className = "item"; it.type = "button"; it.dataset.idx = i;
+      n.textContent = pad(i + 1);
+      it.append(n, document.createTextNode(slides[i].dataset.title || "Slide " + (i + 1)));
+      it.addEventListener("click", () => { go(i); toggleMenu(false); });
+      li.appendChild(it); ol.appendChild(li);
+    });
+    col.append(h, ol); menuGrid.appendChild(col);
+  });
+
+  function setSvgAnim(slide, run) {
+    slide.querySelectorAll("svg").forEach((svg) => {
+      if (typeof svg.pauseAnimations !== "function") return;
+      try { (run && !reduce.matches) ? svg.unpauseAnimations() : svg.pauseAnimations(); } catch (e) { /* not an outer svg */ }
+    });
+  }
+
+  function go(n, fromHash) {
+    n = Math.max(0, Math.min(slides.length - 1, n | 0));
+    menuGrid.querySelectorAll(".item").forEach((it) => {
+      const current = +it.dataset.idx === n;
+      it.classList.toggle("cur", current);
+      if (current) it.setAttribute("aria-current", "step"); else it.removeAttribute("aria-current");
+    });
+    if (pageMode) {
+      cur = n;
+      if (!fromHash || location.hash) slides[n].scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
+      if (!fromHash) history.replaceState(null, "", "#" + slides[n].id);
+      return;
+    }
+    slides.forEach((s, i) => {
+      const on = i === n;
+      s.classList.toggle("active", on);
+      s.classList.toggle("back", i < n);
+      s.setAttribute("aria-hidden", on ? "false" : "true");
+      if (on) s.removeAttribute("inert"); else s.setAttribute("inert", "");
+      setSvgAnim(s, on);
+    });
+    cur = n;
+    const s = slides[n];
+    counter.innerHTML = "<b>" + pad(n + 1) + "</b> / " + pad(slides.length);
+    prevBtn.disabled = n === 0;
+    nextBtn.disabled = n === slides.length - 1;
+    chapterTag.textContent = s.dataset.chapter || "";
+    chapters.forEach((ch) => {
+      const first = ch.start, last = ch.start + ch.items.length - 1, inCh = n >= first && n <= last;
+      const p = n > last ? 1 : n < first ? 0 : (n - first + 1) / ch.items.length;
+      ch.el.style.setProperty("--p", p.toFixed(3));
+      ch.el.classList.toggle("on", inCh);
+      if (inCh) ch.el.setAttribute("aria-current", "step"); else ch.el.removeAttribute("aria-current");
+    });
+    if (!fromHash && location.hash !== "#" + s.id) history.replaceState(null, "", "#" + s.id);
+    live.textContent = "Slide " + (n + 1) + " of " + slides.length + ": " + (s.dataset.title || "");
+    if (narrow.matches) window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent("deck:slide", { detail: { index: n, id: s.id } }));
+  }
+
+  function fit() {
+    if (narrow.matches || pageMode) { stage.style.removeProperty("--s"); return; }
+    const vp = stage.parentElement.getBoundingClientRect();
+    const s = Math.min((vp.width - 40) / 1440, (vp.height - 28) / 810);
+    stage.style.setProperty("--s", Math.max(0.2, s).toFixed(4));
+  }
+
+  function toggleMenu(force) {
+    const open = typeof force === "boolean" ? force : !menu.classList.contains("open");
+    menu.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) (menuGrid.querySelector(".item.cur") || menuGrid.querySelector(".item")).focus();
+    else menuBtn.focus();
+  }
+
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function syncFs() {
+    const on = !!fsEl();
+    document.documentElement.classList.toggle("is-fs", on);
+    fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen");
+    fsBtn.querySelector(".fs-label").textContent = on ? "Exit full screen" : "Full screen";
+    setTimeout(fit, 60);
+  }
+  function toggleFs() {
+    const root = document.documentElement;
+    try {
+      if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!req) { showToast("Full screen isn't available here. Press F11 in your browser."); return; }
+      const p = req.call(root);
+      if (p && p.catch) p.catch(() => showToast("Full screen was blocked. Press F11 in your browser."));
+    } catch (e) { showToast("Full screen was blocked. Press F11 in your browser."); }
+  }
+
+  function syncThemeBtn() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+    const lbl = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", lbl);
+    themeBtn.title = lbl;
+  }
+  themeBtn.addEventListener("click", () => {
+    const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem(themeKey, t); } catch (e) { /* storage blocked: theme still switches for this view */ }
+    syncThemeBtn();
+  });
+
+  prevBtn.addEventListener("click", () => go(cur - 1));
+  nextBtn.addEventListener("click", () => go(cur + 1));
+  menuBtn.addEventListener("click", () => toggleMenu());
+  fsBtn.addEventListener("click", toggleFs);
+  document.addEventListener("fullscreenchange", syncFs);
+  document.addEventListener("webkitfullscreenchange", syncFs);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target, tag = (t.tagName || "").toLowerCase();
+    if (e.key === "Escape" && menu.classList.contains("open")) { toggleMenu(false); return; }
+    if (menu.classList.contains("open")) return;
+    if (tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable) return;
+    if (pageMode) { if (e.key === "m" || e.key === "M") toggleMenu(); return; }
+    if (["ArrowRight", "PageDown", " ", "Spacebar"].includes(e.key)) {
+      if (tag === "button" && e.key === " ") return;
+      e.preventDefault(); go(cur + 1);
+    } else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Home") { e.preventDefault(); go(0); }
+    else if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
+    else if (e.key === "m" || e.key === "M") toggleMenu();
+    else if (e.key === "f" || e.key === "F") toggleFs();
+  });
+
+  let tx = null;
+  stage.addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (tx === null || pageMode) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  }, { passive: true });
+
+  function fromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const i = slides.findIndex((s) => s.id === id);
+    return i >= 0 ? i : 0;
+  }
+  window.addEventListener("hashchange", () => go(fromHash(), true));
+  window.addEventListener("resize", fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage.parentElement);
+  if (reduce.addEventListener) reduce.addEventListener("change", () => setSvgAnim(slides[cur], true));
+  if (narrow.addEventListener) narrow.addEventListener("change", fit);
+  window.addEventListener("beforeprint", () => slides.forEach((s) => s.removeAttribute("inert")));
+  window.addEventListener("afterprint", () => go(cur, true));
+
+  if (pageMode && window.IntersectionObserver) {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      en.target.classList.toggle("active", en.isIntersecting);
+      setSvgAnim(en.target, en.isIntersecting);
+      if (en.isIntersecting && en.intersectionRatio >= 0.3) chapterTag.textContent = en.target.dataset.chapter || "";
+    }), { threshold: [0, 0.3] });
+    slides.forEach((s) => io.observe(s));
+  } else if (pageMode) {
+    slides.forEach((s) => s.classList.add("active"));
+  }
+
+  /* Animated workflow player: Play/Pause, Replay, synced caption; complete static view by default. */
+  document.querySelectorAll("[data-player]").forEach((pl) => {
+    const steps = Array.from(pl.querySelectorAll("[data-step]")).sort((a, b) => (+a.dataset.step) - (+b.dataset.step));
+    const toggle = pl.querySelector('[data-act="toggle"]'), replay = pl.querySelector('[data-act="replay"]');
+    const cap = pl.querySelector(".player-cap"), dots = pl.querySelector(".player-dots");
+    const ms = +pl.dataset.interval || 1800;
+    let k = steps.length, timer = null;
+    if (dots) steps.forEach(() => dots.appendChild(document.createElement("i")));
+    const render = () => {
+      const stepping = timer !== null || k < steps.length;
+      pl.classList.toggle("stepping", stepping);
+      steps.forEach((s, i) => { s.classList.toggle("on", i < k); s.classList.toggle("cur", stepping && i === k - 1); });
+      if (dots) Array.from(dots.children).forEach((d, i) => d.classList.toggle("on", i < k));
+      cap.textContent = stepping ? (k ? (pad(k) + " · " + (steps[k - 1].dataset.cap || "")) : "") : (pl.dataset.done || "Complete flow. Press Play to walk through it step by step.");
+      toggle.querySelector("span").textContent = timer ? "Pause" : "Play";
+      toggle.setAttribute("aria-pressed", timer ? "true" : "false");
+    };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const tick = () => { k += 1; if (k >= steps.length) { k = steps.length; stop(); } render(); };
+    const play = () => { stop(); if (k >= steps.length) k = 0; timer = setInterval(tick, ms); tick(); };
+    toggle.addEventListener("click", () => { if (timer) { stop(); render(); } else play(); });
+    if (replay) replay.addEventListener("click", () => { k = 0; play(); });
+    document.addEventListener("deck:slide", () => { if (!pl.closest(".slide.active")) { stop(); k = steps.length; render(); } });
+    render();
+  });
+
+  window.deck = {
+    go: (i) => go(i), next: () => go(cur + 1), prev: () => go(cur - 1),
+    index: () => cur, count: () => slides.length, ids: () => slides.map((s) => s.id),
+    mode: () => (pageMode ? "page" : "deck")
+  };
+
+  syncThemeBtn();
+  fit();
+  go(fromHash(), true);
+})();
+</script>
+</body>
+</html>

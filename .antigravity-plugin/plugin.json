@@ -1,0 +1,31 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "gcp-html-storytelling",
+  "displayName": "HTML Storytelling for Google Cloud",
+  "version": "1.1.0",
+  "description": "Create offline 16:9 HTML decks and Google Cloud & Gemini Agent Platform architecture diagrams with official icons, Well-Architected guidance, and QA gates.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Create a 16:9 HTML deck connecting Google Antigravity privately to Gemini Enterprise Agent Platform and Gemini 4 models via WIF, Private Service Connect, and VPC-SC",
+    "Build a 7-slide Google Cloud Landing Zone architecture deck covering Org/Folders/Projects, Shared VPC, IAM, and Well-Architected trade-offs",
+    "Turn these architecture notes into a single-page offline Google Cloud visual explainer with official icons and verified docs links"
+  ],
+  "author": {
+    "name": "Varun Sharma",
+    "url": "https://github.com/VeVarunSharma"
+  },
+  "homepage": "https://github.com/VeVarunSharma/google-cloud-html-storytelling",
+  "repository": "https://github.com/VeVarunSharma/google-cloud-html-storytelling",
+  "license": "MIT",
+  "keywords": [
+    "google-cloud",
+    "gcp",
+    "gemini",
+    "presentation",
+    "slides",
+    "html",
+    "architecture-diagrams",
+    "well-architected",
+    "storytelling"
+  ]
+}

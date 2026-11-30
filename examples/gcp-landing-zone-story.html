@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Landing Zone on Google Cloud</title>
+<meta name="description" content="Google Cloud enterprise landing zone: resource hierarchy, Shared VPC, hybrid connectivity, VPC Service Controls, deployment archetypes, and Well-Architected trade-offs.">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Theme: ?theme=dark|light wins, then the viewer's saved choice for this file, else light. */
+  (() => {
+    let t = new URLSearchParams(location.search).get("theme");
+    if (t !== "dark" && t !== "light") { try { t = localStorage.getItem("deck-theme:" + location.pathname); } catch (e) { t = null; } }
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  })();
+</script>
+<style>
+/* ==========================================================================
+   CLOUD DAYLIGHT & CLOUD NIGHT · gcp-html-storytelling deck system (offline)
+   1 tokens · 2 compatibility aliases · 3 base & type · 4 chrome
+   5 stage & motion · 6 components · 7 diagram primitives · 8 signature visuals
+   9 responsive & page mode · 10 reduced motion · 11 print
+   Change tokens, not components. Never hard-code a hex color inside a slide.
+   ========================================================================== */
+
+/* 1 · TOKENS (Cloud Daylight default) ------------------------------------- */
+:root {
+  color-scheme: light;
+  /* Google Cloud Blue ramp */
+  --gcp-50: #e8f0fe; --gcp-100: #d2e3fc; --gcp-200: #aecbfa;
+  --gcp-400: #669df6; --gcp-500: #4285f4; --gcp-600: #1a73e8;
+  --gcp-700: #185abc; --gcp-800: #174ea6;
+  /* Restrained secondary accents (at most one per slide besides Google Blue) */
+  --indigo: #6750a4;   /* AI / Gemini orchestration emphasis */
+  --teal: #007b83;     /* data movement emphasis */
+  /* Crisp Google Cloud Architecture Center neutrals */
+  --paper: #f8f9fa; --surface: #ffffff; --surface-2: #f1f3f4;
+  --ink: #202124; --ink-2: #444746; --ink-3: #5f6368;
+  --line: #dadce0; --line-2: #bdc1c6;
+  /* Semantic status tokens (WCAG AA >= 4.5:1 on light surfaces) */
+  --ok: #188038; --ok-deep: #0d652d; --ok-soft: #ceead6;
+  --warn: #b06000; --warn-text: #8a4b00; --warn-mark: #fbbc04; --warn-soft: #feefc3;
+  --bad: #c5221f; --bad-mark: #ea4335; --bad-soft: #fad2cf;
+  /* Core roles — components consume only these */
+  --gcp: #1a73e8;
+  --gcp-bright: #4285f4;
+  --gcp-deep: #174ea6;
+  --gcp-ink: color-mix(in srgb, var(--gcp-deep) 78%, var(--ink));
+  --gcp-fill: var(--gcp-700);
+  --gcp-fill-hover: var(--gcp-800);
+  --gcp-mid: color-mix(in srgb, var(--gcp) 55%, var(--surface));
+  --gcp-soft: color-mix(in srgb, var(--gcp) 9%, var(--surface));
+  --gcp-softer: color-mix(in srgb, var(--gcp) 4%, var(--surface));
+  --gcp-line: color-mix(in srgb, var(--gcp) 26%, var(--line));
+  --grid: color-mix(in srgb, var(--gcp) 7%, transparent);
+  --on-gcp: #ffffff;
+  /* Offline typography (Google Sans when locally installed, crisp OS fallbacks) */
+  --font-display: 'Google Sans Flex', 'Google Sans', 'Segoe UI Variable Display', 'SF Pro Display', system-ui, -apple-system, sans-serif;
+  --font-text: 'Google Sans Text', 'Google Sans', 'Roboto', 'Segoe UI Variable Text', 'SF Pro Text', system-ui, -apple-system, sans-serif;
+  --font-label: 'Google Sans Flex', 'Roboto Condensed', 'Bahnschrift SemiCondensed', 'DIN Alternate', 'Avenir Next Condensed', sans-serif;
+  --font-mono: 'Google Sans Code', 'Roboto Mono', 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  --font-serif: 'Newsreader', 'Georgia', 'Sitka Text', 'Charter', serif;
+  /* Shape, depth, motion */
+  --r: 10px; --r-card: 16px; --r-slide: 22px;
+  --shadow-card: 0 1px 2px rgba(32, 33, 36, .08), 0 10px 22px -16px rgba(23, 78, 166, .24);
+  --shadow-slide: 0 1px 2px rgba(32, 33, 36, .07), 0 34px 70px -34px rgba(23, 78, 166, .32);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --stagger: 90ms;
+  /* Stage: 16:9 widescreen */
+  --W: 1440px; --H: 810px;
+}
+
+/* Cloud Night (dark theme, >= 4.5:1 contrast across all text, tags, controls) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #131314; --surface: #1e1f20; --surface-2: #282a2c;
+  --ink: #e3e3e3; --ink-2: #c4c7c5; --ink-3: #9aa0a6;
+  --line: #3c4043; --line-2: #5f6368;
+  --gcp: #8ab4f8;
+  --gcp-bright: #669df6;
+  --gcp-deep: #aecbfa;
+  --gcp-ink: #aecbfa;
+  --gcp-fill: #8ab4f8;
+  --gcp-fill-hover: #aecbfa;
+  --gcp-mid: color-mix(in srgb, var(--gcp) 58%, var(--surface));
+  --gcp-soft: color-mix(in srgb, var(--gcp) 14%, var(--surface));
+  --gcp-softer: color-mix(in srgb, var(--gcp) 7%, var(--surface));
+  --gcp-line: color-mix(in srgb, var(--gcp) 28%, var(--line));
+  --on-gcp: #131314;
+  --ok: #81c995; --ok-deep: #a8dab5; --ok-soft: color-mix(in srgb, #81c995 16%, var(--surface));
+  --warn: #fdd663; --warn-text: #fdd663; --warn-mark: #fbbc04; --warn-soft: color-mix(in srgb, #fbbc04 16%, var(--surface));
+  --bad: #f28b82; --bad-mark: #ea4335; --bad-soft: color-mix(in srgb, #f28b82 16%, var(--surface));
+  --indigo: #d0bcff; --teal: #78d9ec;
+  --grid: color-mix(in srgb, var(--gcp) 10%, transparent);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .42), 0 12px 26px -16px rgba(0, 0, 0, .72);
+  --shadow-slide: 0 1px 2px rgba(0, 0, 0, .48), 0 34px 70px -34px rgba(0, 0, 0, .82);
+}
+
+/* 2 · COMPATIBILITY ALIASES (--az-* & legacy --cp-*) ---------------------- */
+:root {
+  --az: var(--gcp); --az-deep: var(--gcp-deep); --az-ink: var(--gcp-ink);
+  --az-soft: var(--gcp-soft); --az-softer: var(--gcp-softer);
+  --az-line: var(--gcp-line); --az-mid: var(--gcp-mid); --on-az: var(--on-gcp);
+  --cp-bg: var(--paper); --cp-surface: var(--surface); --cp-surface-soft: var(--surface-2);
+  --cp-border: var(--line); --cp-border-strong: var(--line-2); --cp-text: var(--ink);
+  --cp-text-muted: var(--ink-2); --cp-text-soft: var(--ink-3); --cp-link: var(--gcp-deep);
+  --cp-success: var(--ok); --cp-warning: var(--warn-mark); --cp-danger: var(--bad);
+  --cp-accent-fg: var(--on-gcp); --cp-shadow: var(--shadow-slide);
+  --cp-panel: color-mix(in srgb, var(--surface) 86%, transparent);
+  --cp-overlay: color-mix(in srgb, var(--paper) 92%, transparent);
+  --font: var(--font-text); --mono: var(--font-mono);
+}
+
+/* 3 · BASE & TYPE --------------------------------------------------------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-text); color: var(--ink); background: var(--paper);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+a { color: var(--gcp-deep); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--gcp); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 600; color: var(--ink); text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+.eyebrow {
+  font-family: var(--font-label); font-size: 14px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gcp-deep); display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+}
+.eyebrow::before { content: ""; width: 28px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gcp), var(--gcp-400)); flex: none; }
+.slide h2 { font-size: 40px; line-height: 1.08; font-weight: 300; letter-spacing: -0.022em; }
+.slide h2.compact { font-size: 34px; }
+.slide h1 b, .slide h2 b { font-weight: 600; color: var(--gcp-ink); }
+.lede { font-size: 19px; line-height: 1.5; color: var(--ink-2); margin-top: 12px; max-width: 1080px; }
+h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; }
+h4 { font-size: 16.5px; line-height: 1.3; letter-spacing: -0.005em; }
+.label { font-family: var(--font-label); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); }
+.mono, code { font-family: var(--font-mono); font-size: .92em; }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; line-height: 1.45; }
+.xs { font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+.tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+/* 4 · CHROME -------------------------------------------------------------- */
+.deck {
+  position: fixed; inset: 0; display: grid; grid-template-rows: 52px minmax(0, 1fr) 60px; overflow: hidden;
+  background:
+    radial-gradient(1100px 560px at 88% -12%, color-mix(in srgb, var(--gcp) 11%, transparent), transparent 62%),
+    radial-gradient(900px 520px at -6% 110%, color-mix(in srgb, var(--gcp-bright) 10%, transparent), transparent 60%),
+    var(--paper);
+}
+.topbar, .bottombar {
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); z-index: 5;
+}
+.topbar { display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--gcp-line); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-family: var(--font-display); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.brand svg { width: 22px; height: 22px; flex: none; color: var(--gcp); }
+.brand-text { overflow: hidden; text-overflow: ellipsis; }
+.brand small { font-weight: 400; font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
+.chapter-tag {
+  font-family: var(--font-label); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gcp-deep);
+  padding: 4px 12px; border: 1px solid var(--gcp-line); border-radius: 999px; background: var(--gcp-softer);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 36vw;
+}
+.chapter-tag:empty { display: none; }
+.spacer { flex: 1; }
+.iconbtn, .navbtn, .btn {
+  font: 500 13px var(--font-text); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r); height: 34px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: border-color .2s, background-color .2s;
+}
+.iconbtn:hover, .navbtn:hover, .btn:hover { border-color: var(--gcp); background: var(--gcp-softer); }
+.iconbtn svg, .navbtn svg, .btn svg { width: 16px; height: 16px; flex: none; }
+.navbtn.primary, .btn.primary { background: var(--gcp-fill); border-color: var(--gcp-fill); color: var(--on-gcp); }
+.navbtn.primary:hover, .btn.primary:hover { background: var(--gcp-fill-hover); border-color: var(--gcp-fill-hover); }
+.navbtn:disabled, .btn:disabled { opacity: .45; cursor: default; }
+.theme-light { display: none; }
+html[data-theme="dark"] .theme-dark { display: none; }
+html[data-theme="dark"] .theme-light { display: inline; }
+.player-pause { display: none; }
+[data-act="toggle"][aria-pressed="true"] .player-play { display: none; }
+[data-act="toggle"][aria-pressed="true"] .player-pause { display: inline; }
+.bottombar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 0 20px; border-top: 1px solid var(--gcp-line); }
+.counter { font-family: var(--font-label); font-size: 14px; letter-spacing: .06em; color: var(--ink-3); min-width: 74px; text-align: center; font-variant-numeric: tabular-nums; }
+.counter b { color: var(--ink); font-weight: 600; }
+.progress { display: flex; gap: 6px; align-items: center; height: 100%; min-width: 0; }
+.progress .seg { flex: var(--n, 1) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; cursor: pointer; border: 0; background: none; padding: 8px 0; font: inherit; color: inherit; text-align: left; }
+.progress .seg .bar { height: 4px; border-radius: 4px; background: var(--gcp-line); position: relative; overflow: hidden; }
+.progress .seg .bar i { position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(90deg, var(--gcp), var(--gcp-400)); transform: scaleX(var(--p, 0)); transform-origin: left center; transition: transform .4s var(--ease); }
+.progress .seg span { font-family: var(--font-label); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progress .seg.on span { color: var(--gcp-deep); }
+.navgroup { display: flex; gap: 8px; align-items: center; }
+.menu { position: fixed; inset: 52px 0 60px 0; z-index: 20; display: none; overflow: auto; padding: 28px 36px; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(14px); }
+.menu.open { display: block; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 24px; max-width: 1400px; margin: 0 auto; }
+.menu h3 { font-family: var(--font-label); font-weight: 400; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--gcp-deep); margin: 0 0 8px; }
+.menu ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.menu .item { width: 100%; display: flex; gap: 10px; text-align: left; font: 14px var(--font-text); color: var(--ink); background: none; border: 0; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.menu .item:hover, .menu .item.cur { background: var(--gcp-soft); }
+.menu .item span { font-family: var(--font-label); color: var(--ink-3); min-width: 24px; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 30; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; font-size: 13.5px; box-shadow: var(--shadow-card); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.toast.show { opacity: 1; }
+.iconbtn .fs-out { display: none; }
+.is-fs .iconbtn .fs-in { display: none; }
+.is-fs .iconbtn .fs-out { display: inline; }
+.is-fs .deck { grid-template-rows: 0 minmax(0, 1fr) 52px; }
+.is-fs .topbar { opacity: 0; pointer-events: none; height: 0; overflow: hidden; border: 0; }
+.is-fs .topbar:focus-within { opacity: 1; pointer-events: auto; }
+.is-fs .bottombar { opacity: .35; transition: opacity .3s; }
+.is-fs .bottombar:hover, .is-fs .bottombar:focus-within { opacity: 1; }
+.is-fs .menu { inset: 0 0 52px 0; }
+
+/* 5 · STAGE & MOTION ------------------------------------------------------ */
+.viewport { position: relative; overflow: hidden; min-height: 0; min-width: 0; }
+.stage { position: absolute; left: 50%; top: 50%; width: var(--W); height: var(--H); transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: center; }
+.slide {
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  padding: 48px 64px 46px; background: var(--surface); border: 1px solid var(--gcp-line);
+  border-radius: var(--r-slide); box-shadow: var(--shadow-slide);
+  opacity: 0; visibility: hidden; transform: translateX(28px);
+  transition: opacity .45s ease, transform .55s var(--ease), visibility 0s linear .55s;
+}
+.slide.back { transform: translateX(-28px); }
+.slide.active { opacity: 1; visibility: visible; transform: none; transition: opacity .45s ease, transform .55s var(--ease), visibility 0s; }
+.slide::before { /* 4-color Cloud Spectrum rule — signature motif */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 5; pointer-events: none;
+  background: linear-gradient(90deg, #4285f4 0%, #4285f4 25%, #ea4335 25%, #ea4335 50%, #fbbc04 50%, #fbbc04 75%, #34a853 75%, #34a853 100%);
+}
+.slide::after { /* blueprint registration mark — signature motif */
+  content: ""; position: absolute; top: 22px; right: 22px; width: 14px; height: 14px; z-index: 5; pointer-events: none;
+  border-top: 1.5px solid var(--gcp-line); border-right: 1.5px solid var(--gcp-line);
+}
+.slide.pb { padding-bottom: 70px; }
+.slide .corner { position: absolute; right: 28px; bottom: 16px; font-family: var(--font-label); font-size: 12px; letter-spacing: .12em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.slide .src { position: absolute; left: 64px; right: 140px; bottom: 15px; font-size: 11.5px; line-height: 1.4; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slide.pb .src { white-space: normal; }
+.slide .src b { font-family: var(--font-label); font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); margin-right: 6px; }
+.slide .src a { color: var(--ink-2); }
+.rv { opacity: 0; transform: translateY(14px); }
+.slide.active .rv { animation: rv .6s var(--ease) forwards; animation-delay: calc(var(--i, 0) * var(--stagger) + 120ms); }
+@keyframes rv { to { opacity: 1; transform: none; } }
+
+/* 6 · COMPONENTS ---------------------------------------------------------- */
+.head { margin-bottom: 22px; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 8px 0 18px; }
+.stack { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: stretch; flex: 1; min-height: 0; }
+.split.wide { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+.split.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.split.narrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+.split > .stack { justify-content: center; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px 20px; box-shadow: var(--shadow-card); min-width: 0; }
+.card.tint { background: var(--gcp-softer); border-color: var(--gcp-line); box-shadow: none; }
+.card.solid { background: linear-gradient(150deg, var(--gcp-fill), var(--gcp-fill-hover)); border-color: transparent; color: var(--on-gcp); }
+.card.solid h3, .card.solid h4, .card.solid p { color: inherit; }
+.card h3 + p, .card h4 + p, .card h3 + ul, .card h4 + ul { margin-top: 6px; }
+.card p { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.ichead { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.ichead svg { width: 34px; height: 34px; flex: none; color: var(--gcp); }
+.ichead .tag { margin-left: auto; }
+.ic { width: 40px; height: 40px; display: block; margin-bottom: 12px; color: var(--gcp); }
+.num { display: block; font-family: var(--font-label); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gcp-deep); margin-bottom: 8px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; vertical-align: middle; white-space: nowrap;
+  font-family: var(--font-label); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase;
+  border: 1px solid var(--gcp-line); color: var(--gcp-deep); background: var(--gcp-softer);
+}
+.tag.ga { color: var(--ok-deep); border-color: color-mix(in srgb, var(--ok) 38%, var(--line)); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.tag.pv { color: var(--warn-text); border-color: color-mix(in srgb, var(--warn-mark) 65%, var(--line)); background: color-mix(in srgb, var(--warn-mark) 15%, var(--surface)); }
+.tag.no { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 38%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.tag.ai { color: var(--indigo); border-color: color-mix(in srgb, var(--indigo) 38%, var(--line)); background: color-mix(in srgb, var(--indigo) 8%, var(--surface)); }
+ul.ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+ul.ticks li { position: relative; padding-left: 24px; font-size: 15.5px; line-height: 1.45; color: var(--ink); }
+ul.ticks li::before { content: ""; position: absolute; left: 1px; top: 7px; width: 9px; height: 9px; border-radius: 3px; background: var(--gcp-soft); border: 2px solid var(--gcp); }
+ul.ticks.sm { gap: 6px; }
+ul.ticks.sm li { font-size: 14px; }
+ul.ticks.x li::before { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); border-radius: 50%; }
+.callout { position: relative; background: var(--gcp-softer); border: 1px solid var(--gcp-line); border-radius: var(--r); padding: 12px 18px 12px 44px; font-size: 15.5px; line-height: 1.5; color: var(--ink); }
+.callout::before { content: ""; position: absolute; left: 17px; top: 17px; width: 11px; height: 11px; border-radius: 3px; transform: rotate(45deg); background: linear-gradient(135deg, var(--gcp), var(--gcp-400)); }
+.callout b { color: var(--gcp-ink); }
+.callout.warn { background: color-mix(in srgb, var(--warn-mark) 10%, var(--surface)); border-color: color-mix(in srgb, var(--warn-mark) 50%, var(--line)); }
+.callout.warn::before { background: var(--warn-mark); }
+.callout.ok { background: color-mix(in srgb, var(--ok) 7%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
+.callout.ok::before { background: var(--ok); }
+.kpi { font-family: var(--font-display); font-size: 56px; font-weight: 250; letter-spacing: -0.03em; line-height: 1; color: var(--gcp-ink); font-variant-numeric: tabular-nums lining-nums; }
+.kpi small { font-family: var(--font-label); font-size: 16px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-left: 6px; }
+table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; }
+table.t th, table.t td { padding: 10px 14px; text-align: left; vertical-align: top; line-height: 1.4; border-bottom: 1px solid var(--line); }
+table.t th { font-family: var(--font-label); font-weight: 400; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); background: var(--gcp-softer); border-bottom-color: var(--gcp-line); }
+table.t th:first-child { border-top-left-radius: var(--r); }
+table.t thead th { vertical-align: middle; }
+table.t th svg { width: 22px; height: 22px; vertical-align: middle; margin: -3px 8px 0 0; }
+table.t th:last-child { border-top-right-radius: var(--r); }
+table.t td { color: var(--ink-2); }
+table.t td:first-child { font-weight: 600; color: var(--ink); }
+table.t td svg { width: 22px; height: 22px; vertical-align: -6px; margin-right: 8px; }
+table.t tr:hover td { background: var(--gcp-softer); }
+table.t .yes { color: var(--ok-deep); font-weight: 600; }
+table.t.roomy { font-size: 16px; }
+table.t.roomy th, table.t.roomy td { padding: 15px 16px; }
+table.t.roomy th { font-size: 13px; }
+.step { position: relative; padding: 16px 18px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); min-width: 0; }
+.step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 12px; background: var(--gcp-fill); color: var(--on-gcp); font: 600 14px var(--font-label); }
+.step .ic { width: 36px; height: 36px; position: absolute; top: 14px; right: 16px; margin: 0; }
+.step h4 { margin-bottom: 5px; }
+.step p { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.arrowrow { display: grid; gap: 28px; align-items: stretch; }
+.arrowrow > .step:not(:last-child)::after {
+  content: ""; position: absolute; right: -21px; top: 50%; width: 12px; height: 12px;
+  border-top: 2px solid var(--gcp-mid); border-right: 2px solid var(--gcp-mid); transform: translateY(-50%) rotate(45deg);
+}
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13.5px; color: var(--ink); }
+.chip svg { width: 20px; height: 20px; flex: none; color: var(--gcp); }
+.chip.az, .chip.gcp { border-color: var(--gcp-line); background: var(--gcp-softer); }
+.iconrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.quote { position: relative; font-family: var(--font-serif); font-style: italic; font-size: 25px; line-height: 1.42; color: var(--gcp-ink); padding-left: 34px; }
+.quote::before { content: "\201C"; position: absolute; left: -4px; top: -26px; font-size: 84px; font-style: normal; color: var(--gcp-200); line-height: 1; }
+html[data-theme="dark"] .quote::before { color: color-mix(in srgb, var(--gcp) 45%, var(--surface)); }
+.persona { display: flex; gap: 14px; align-items: center; }
+.persona .av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--gcp-soft); border: 1px solid var(--gcp-line); }
+.persona .av svg { width: 26px; height: 26px; color: var(--gcp); }
+.persona b { display: block; font-size: 15px; }
+.persona span { font-size: 13px; color: var(--ink-3); }
+.track { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 16px; position: relative; margin-top: 30px; }
+.track::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: var(--gcp-line); }
+.track::after { content: ""; position: absolute; left: 24px; right: 24px; top: -2px; height: 4px; border-radius: 4px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--gcp), transparent) no-repeat; background-size: 160px 100%; background-position: -160px 0; }
+.slide.active .track::after { animation: signal 4.2s var(--ease) infinite 1s; }
+@keyframes signal { to { background-position: calc(100% + 160px) 0; } }
+.track .stop { position: relative; padding: 30px 18px 18px; }
+.track.lg .stop { padding: 38px 22px 24px; }
+.track.lg .stop h4 { font-size: 19px; }
+.track.lg .stop p { font-size: 15.5px; }
+.track.lg .stop .ic { width: 42px; height: 42px; }
+.track .pin { position: absolute; top: -16px; left: 18px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--gcp-fill); color: var(--on-gcp); font: 600 14px var(--font-label); box-shadow: 0 0 0 5px var(--surface); }
+.track .stop .ic { position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; margin: 0; }
+.track .stop .when { font-family: var(--font-label); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); margin-bottom: 6px; display: block; }
+.track .stop p { font-size: 14px; line-height: 1.45; color: var(--ink-2); margin-top: 6px; }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; align-content: center; }
+.vs .mid { align-self: center; font: 600 13px var(--font-label); letter-spacing: .14em; color: var(--gcp-deep); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gcp-line); background: var(--surface); }
+.refs { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 16px; }
+.refs .group { background: var(--gcp-softer); border: 1px solid var(--gcp-line); border-radius: var(--r-card); padding: 18px 22px 20px; }
+.refs h4 { display: flex; align-items: center; gap: 10px; font-family: var(--font-label); font-weight: 400; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gcp-deep); margin-bottom: 10px; }
+.refs h4 svg { width: 22px; height: 22px; flex: none; color: var(--gcp); }
+.refs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.refs li { font-size: 15.5px; line-height: 1.4; }
+.refs li a { color: var(--ink); text-decoration-color: var(--gcp-line); }
+.refs li span { color: var(--ink-3); font-size: 13px; margin-left: 4px; }
+.stamp { display: inline-flex; gap: 10px; align-items: center; font-family: var(--font-label); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); border: 1px dashed var(--gcp-line); border-radius: 999px; padding: 4px 12px; }
+.stamp svg { width: 16px; height: 16px; color: var(--ok); }
+.legend { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.legend div { font-size: 12.5px; line-height: 1.38; color: var(--ink-2); display: flex; gap: 8px; }
+.legend b { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--gcp-fill); color: var(--on-gcp); font: 600 11.5px var(--font-label); }
+.slide.brief .card p, .slide.brief ul.ticks li { font-size: 17px; }
+.slide.brief .card h3 { font-size: 22px; }
+.slide.brief .card { padding: 22px 24px; }
+.slide.brief .answer { font-size: 21px; line-height: 1.45; color: var(--gcp-ink); margin-bottom: 18px; }
+
+/* 7 · DIAGRAM PRIMITIVES (svg.dia) ---------------------------------------- */
+.dia-wrap { flex: 1; min-height: 0; position: relative; }
+svg.dia { width: 100%; height: 100%; display: block; overflow: visible; font-family: var(--font-text); }
+svg.dia.w { height: auto; } /* fit-width: natural height from the viewBox; center it with .fill */
+svg.dia .box { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.2; }
+svg.dia .box.az, svg.dia .box.gcp { fill: var(--gcp-softer); stroke: var(--gcp-line); }
+svg.dia .box.hl { fill: var(--gcp-soft); stroke: var(--gcp); stroke-width: 1.6; }
+svg.dia .box.solid { fill: var(--gcp-fill); stroke: var(--gcp-fill); }
+svg.dia .box.zone { fill: none; stroke: var(--gcp-line); stroke-width: 1.4; stroke-dasharray: 6 5; }
+svg.dia .box.zone2 { fill: var(--gcp-softer); stroke: var(--gcp-line); stroke-width: 1.2; }
+svg.dia .box.sub { fill: var(--surface); stroke: var(--gcp-line); stroke-dasharray: 3 4; }
+svg.dia .box.grey { fill: var(--surface-2); stroke: var(--line); }
+svg.dia .box.warnz { fill: color-mix(in srgb, var(--warn-mark) 10%, var(--surface)); stroke: color-mix(in srgb, var(--warn-mark) 65%, var(--line)); stroke-width: 1.4; stroke-dasharray: 5 4; }
+svg.dia .box.q { fill: var(--gcp-soft); stroke: var(--gcp); stroke-width: 1.4; }
+svg.dia text { fill: var(--ink); font-size: 13px; }
+svg.dia text.b { font-weight: 600; }
+svg.dia text.lbl { fill: var(--ink-2); font-size: 11.5px; }
+svg.dia text.t1 { font-size: 15px; font-weight: 600; }
+svg.dia text.t2 { font-family: var(--font-label); font-size: 12px; letter-spacing: .12em; fill: var(--gcp-deep); }
+svg.dia text.inv { fill: var(--on-gcp); }
+svg.dia text.c { text-anchor: middle; }
+svg.dia text.r { text-anchor: end; }
+svg.dia .ln { fill: none; stroke: var(--gcp-mid); stroke-width: 1.8; }
+svg.dia .ln.thin { stroke-width: 1.2; }
+svg.dia .ln.grey { stroke: var(--line-2); }
+svg.dia .flow { fill: none; stroke: var(--gcp); stroke-width: 2.2; stroke-dasharray: 7 7; }
+svg.dia .flow.warn, svg.dia .ln.warn { stroke: var(--warn-mark); }
+svg.dia .flow.ai { stroke: var(--indigo); }
+svg.dia .flow.teal { stroke: var(--teal); }
+.slide.active svg.dia .flow { animation: dash 1.4s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -28; } }
+svg.dia .arrowhead { fill: var(--gcp-mid); }
+svg.dia .arrowhead.strong { fill: var(--gcp); }
+svg.dia .arrowhead.warn { fill: var(--warn-mark); }
+svg.dia .arrowhead.ai { fill: var(--indigo); }
+svg.dia .arrowhead.teal { fill: var(--teal); }
+svg.dia .dot { fill: var(--gcp); }
+svg.dia .ring { fill: none; stroke: var(--gcp); stroke-width: 2; opacity: .35; }
+svg.dia .pin { fill: var(--gcp-fill); }
+svg.dia .pin-t { fill: var(--on-gcp); font-family: var(--font-label); font-size: 12.5px; font-weight: 600; text-anchor: middle; }
+svg.dia .pill rect { fill: var(--surface); stroke: var(--gcp-line); }
+svg.dia .pill.warn rect { fill: color-mix(in srgb, var(--warn-mark) 14%, var(--surface)); stroke: color-mix(in srgb, var(--warn-mark) 65%, var(--line)); }
+svg.dia .pill text { font-size: 11.5px; fill: var(--ink-2); text-anchor: middle; }
+svg.dia .pill.warn text { fill: var(--warn-text); }
+svg.dia .ico { color: var(--gcp); }
+.g-rv { opacity: 0; }
+.slide.active .g-rv { animation: grv .7s ease forwards; animation-delay: calc(var(--i, 0) * 110ms + 200ms); }
+@keyframes grv { to { opacity: 1; } }
+.pulse { transform-box: fill-box; transform-origin: center; }
+.slide.active .pulse { animation: pulse 2.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: .35; } 50% { transform: scale(1.16); opacity: .1; } }
+
+/* 8 · SIGNATURE VISUALS --------------------------------------------------- */
+.slide.title { padding: 0; }
+.title-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100%; }
+.title-copy { padding: 84px 40px 64px 76px; display: flex; flex-direction: column; justify-content: center; }
+.title-copy h1 { font-size: 62px; font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
+.title-copy h1 b { display: block; color: var(--gcp-deep); }
+.title-copy .lede { font-size: 20px; max-width: 560px; margin-top: 22px; }
+.title-meta { margin-top: 40px; display: flex; gap: 28px; flex-wrap: wrap; }
+.title-meta div { border-left: 2px solid var(--gcp); padding-left: 12px; }
+.title-meta b { display: block; font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--gcp-ink); }
+.title-meta span { font-family: var(--font-label); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.title-art { position: relative; overflow: hidden; border-left: 1px solid var(--gcp-line); background: linear-gradient(160deg, var(--gcp-soft), var(--gcp-softer) 60%, var(--surface)); }
+.title-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orbit-ring { fill: none; stroke: var(--gcp-mid); stroke-width: 1.2; stroke-dasharray: 2 7; }
+.orbit { transform-box: view-box; transform-origin: 360px 405px; }
+.slide.active .orbit.o1 { animation: spin 90s linear infinite; }
+.slide.active .orbit.o2 { animation: spin 120s linear infinite reverse; }
+.counter-rot { transform-box: fill-box; transform-origin: center; }
+.slide.active .o1 .counter-rot { animation: spin 90s linear infinite reverse; }
+.slide.active .o2 .counter-rot { animation: spin 120s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.slide.chapter { justify-content: center; background: linear-gradient(135deg, var(--gcp-soft), var(--surface) 68%); }
+.chapter .big {
+  position: absolute; right: 76px; top: 64px; font-family: var(--font-label); font-size: 240px; font-weight: 300; line-height: .9;
+  letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1.5px var(--gcp-mid); font-variant-numeric: tabular-nums;
+}
+.chapter h2 { font-size: 66px; letter-spacing: -0.03em; max-width: 900px; }
+.chapter .lede { font-size: 22px; max-width: 800px; }
+.chapter .agenda { margin-top: 34px; display: flex; gap: 10px; flex-wrap: wrap; max-width: 860px; }
+.chapter .agenda .chip { font-size: 14.5px; padding: 7px 14px 7px 9px; }
+.chapter .agenda .chip svg { width: 22px; height: 22px; }
+svg.dia.chapter-art { position: absolute; right: 56px; bottom: 44px; width: 440px; height: 300px; }
+/* Animated workflow player: [data-player] wraps buttons, caption and a diagram whose groups carry data-step */
+.player { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.player .dia-wrap { flex: none; }
+.player-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.player-bar .iconbtn { height: 32px; }
+.player-cap { flex: 1 1 320px; min-width: 0; font-size: 15px; color: var(--gcp-ink); font-weight: 600; }
+.player-dots { display: flex; gap: 6px; }
+.player-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--gcp-line); transition: background-color .3s; }
+.player-dots i.on { background: var(--gcp); }
+.player [data-step] { transition: opacity .35s ease; }
+.player.stepping [data-step]:not(.on) { opacity: .16; }
+.player [data-step].cur .box { stroke: var(--gcp); stroke-width: 2; }
+
+/* 9 · RESPONSIVE (phones / narrow windows: slides reflow and the page scrolls) */
+@media screen and (max-width: 860px) {
+  .deck { position: static; display: block; min-height: 100%; overflow: visible; }
+  .topbar { position: sticky; top: 0; height: 52px; gap: 8px; padding: 0 10px; }
+  .chapter-tag, .brand small, .fs-label { display: none; }
+  .iconbtn { padding: 0 9px; }
+  .bottombar { position: sticky; bottom: 0; grid-template-columns: 1fr auto; padding: 10px 14px; }
+  .progress { display: none; }
+  .viewport { overflow: visible; padding: 12px; }
+  .stage { position: relative; left: auto; top: auto; width: 100% !important; height: auto; transform: none !important; }
+  .slide { position: relative; inset: auto; display: none; width: 100%; min-height: 70vh; padding: 28px 18px 44px; border-radius: 16px; transform: none; opacity: 1; visibility: visible; }
+  .slide.active { display: flex; }
+  .slide h2, .slide h2.compact { font-size: 28px; }
+  .lede { font-size: 16px; }
+  .g2, .g3, .g4, .g5, .g6, .split, .split.wide, .split.even, .split.narrow, .title-grid, .vs, .arrowrow, .track, .legend { grid-template-columns: minmax(0, 1fr) !important; }
+  .slide [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+  .arrowrow > .step:not(:last-child)::after { right: 50%; top: auto; bottom: -21px; transform: translateX(50%) rotate(135deg); }
+  .track { gap: 26px; }
+  .track::before, .track::after, .vs .mid { display: none; }
+  .title-copy { padding: 30px 6px; }
+  .title-copy h1 { font-size: 38px; }
+  .title-art { min-height: 340px; border-left: 0; border-top: 1px solid var(--gcp-line); }
+  .chapter .big { position: static; font-size: 72px; margin-bottom: 6px; }
+  .chapter h2 { font-size: 38px; }
+  svg.dia.chapter-art { display: none; }
+  .dia-wrap { flex: none; }
+  .dia-wrap svg.dia, .card svg.dia { height: auto !important; }
+  .refs { grid-template-columns: minmax(0, 1fr); }
+  table.t { font-size: 13.5px; }
+  table.t, table.t tbody, table.t tr, table.t td { display: block; width: 100%; }
+  table.t thead { display: none; }
+  table.t tr { padding: 4px 0 10px; border-bottom: 1px solid var(--line); }
+  table.t td, table.t.roomy td { border-bottom: 0; padding: 5px 2px; }
+  table.t td:first-child { padding-top: 12px; font-size: 15px; }
+  table.t td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-family: var(--font-label); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gcp-deep); }
+  table.t tr:hover td { background: transparent; }
+  .slide .src { position: static; white-space: normal; margin-top: 16px; }
+  .slide .corner { bottom: 12px; }
+  .menu { inset: 52px 0 0 0; }
+}
+
+/* 9b · PAGE MODE: <html data-mode="page"> turns the deck into a one-page explainer.
+   Slides become stacked sections with natural height and one page scrollbar. */
+html[data-mode="page"] .deck { position: static; display: block; min-height: 100%; overflow: visible; }
+html[data-mode="page"] .topbar { position: sticky; top: 0; height: 52px; }
+html[data-mode="page"] .bottombar, html[data-mode="page"] #fsBtn { display: none; }
+html[data-mode="page"] .viewport { overflow: visible; padding: 28px 24px 56px; }
+html[data-mode="page"] .stage { position: relative; left: auto; top: auto; transform: none; width: min(var(--W), 100%); height: auto; margin: 0 auto; }
+html[data-mode="page"] .slide { position: relative; inset: auto; display: flex; height: auto; min-height: 0; margin-bottom: 28px; opacity: 1; visibility: visible; transform: none; transition: none; scroll-margin-top: 72px; }
+html[data-mode="page"] .slide.title { height: 700px; }
+html[data-mode="page"] .slide.chapter { min-height: 660px; }
+html[data-mode="page"] .fill { flex: none; }
+html[data-mode="page"] .menu { inset: 52px 0 0 0; }
+@media screen and (max-width: 860px) {
+  html[data-mode="page"] .slide { display: flex; }
+  html[data-mode="page"] .slide.title { height: auto; }
+}
+
+/* 10 · REDUCED MOTION ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .rv, .g-rv { opacity: 1 !important; transform: none !important; }
+}
+
+/* 11 · PRINT: one slide per 16:9 page, no chrome -------------------------- */
+@media print {
+  @page { size: 1440px 810px; margin: 0; }
+  html, body { height: auto; }
+  body { background: var(--surface); }
+  .sr-only { display: none !important; }
+  .deck { position: static; display: block; background: none; overflow: visible; }
+  .topbar, .bottombar, .menu, .toast { display: none !important; }
+  .viewport { overflow: visible; }
+  .stage { position: relative; left: auto; top: auto; transform: none !important; width: 1440px; height: auto; }
+  .slide { position: relative; display: flex !important; width: 1440px; height: 810px; opacity: 1 !important; visibility: visible !important; transform: none !important; box-shadow: none; border-radius: 0; break-after: page; break-inside: avoid; }
+  .slide:last-child { break-after: auto; }
+  .rv, .g-rv { opacity: 1 !important; transform: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+  <header class="topbar">
+    <div class="brand"><svg aria-hidden="true"><use href="#gcp-org"/></svg><span class="brand-text">Cymbal · Enterprise Landing Zone</span></div>
+    <div class="chapter-tag" id="chapterTag"></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" title="All slides (M)">
+      <svg aria-hidden="true"><use href="#ms-menu"/></svg>
+      <span>Slides</span>
+    </button>
+    <button class="iconbtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Enter full screen" aria-pressed="false">
+      <svg aria-hidden="true"><use class="fs-in" href="#ms-fullscreen"/><use class="fs-out" href="#ms-fullscreen-exit"/></svg>
+      <span class="fs-label">Full screen</span>
+    </button>
+    <button class="iconbtn" id="themeBtn" type="button" title="Switch to dark theme" aria-label="Switch to dark theme" aria-pressed="false">
+      <svg aria-hidden="true"><use class="theme-dark" href="#ms-dark"/><use class="theme-light" href="#ms-light"/></svg>
+    </button>
+  </header>
+
+  <main class="viewport" id="main">
+    <div class="stage" id="stage">
+<!-- SLIDES:START -->
+<!-- ============ 01 · COVER (pattern: title + custom Layer Stack art) ============ -->
+<section class="slide title" id="lz-cover" data-chapter="Overview" data-title="Enterprise Landing Zone on Google Cloud">
+  <div class="title-grid">
+    <div class="title-copy">
+      <div class="eyebrow rv" style="--i:0">Enterprise Foundations · Security Blueprint</div>
+      <h1 class="rv" style="--i:1">Enterprise <b>Landing Zone</b> on Google Cloud</h1>
+      <p class="lede rv" style="--i:2">A declarative foundation of resource hierarchy, Shared VPC networking, hybrid connectivity, and VPC Service Controls aligned to the Google Cloud Security Foundations Blueprint.</p>
+      <div class="title-meta rv" style="--i:3">
+        <div><b>Platform &amp; Security</b><span>Target audience</span></div>
+        <div><b>November 2026</b><span>Sources verified</span></div>
+        <div><b>Well-Architected</b><span>Six-pillar baseline</span></div>
+      </div>
+    </div>
+    <div class="title-art" aria-hidden="true">
+      <svg viewBox="0 0 720 810" class="dia" aria-hidden="true">
+        <defs>
+          <radialGradient id="lzc-glow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--gcp);stop-opacity:.18"/><stop offset="1" style="stop-color:var(--gcp);stop-opacity:0"/></radialGradient>
+          <pattern id="lzc-grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" style="stroke:var(--gcp);stroke-opacity:.09"/></pattern>
+          <marker id="lzc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+        </defs>
+        <rect width="720" height="810" fill="url(#lzc-grid)"/>
+        <circle cx="360" cy="405" r="280" fill="url(#lzc-glow)"/>
+
+        <!-- Layer 3 (Top): VPC-SC, SCC & Workloads -->
+        <g class="g-rv" style="--i:2">
+          <rect x="104" y="114" width="512" height="162" rx="18" class="box hl"/>
+          <text x="130" y="144" class="t2">LAYER 3 · WORKLOADS, VPC-SC &amp; CLOUD SCC</text>
+          <g transform="translate(128 164)"><rect width="108" height="88" rx="12" class="box"/><use href="#gcp-vpcsc" x="36" y="14" width="36" height="36"/><text x="54" y="72" class="c b" style="font-size:12px">VPC-SC</text></g>
+          <g transform="translate(246 164)"><rect width="108" height="88" rx="12" class="box"/><use href="#gcp-scc" x="36" y="14" width="36" height="36"/><text x="54" y="72" class="c b" style="font-size:12px">Cloud SCC</text></g>
+          <g transform="translate(364 164)"><rect width="108" height="88" rx="12" class="box"/><use href="#gcp-gke" x="36" y="14" width="36" height="36"/><text x="54" y="72" class="c b" style="font-size:12px">GKE / Run</text></g>
+          <g transform="translate(482 164)"><rect width="108" height="88" rx="12" class="box"/><use href="#gcp-bigquery" x="36" y="14" width="36" height="36"/><text x="54" y="72" class="c b" style="font-size:12px">BigQuery</text></g>
+        </g>
+
+        <!-- Layer 2 (Middle): Shared VPC, PSC & Interconnect -->
+        <g class="g-rv" style="--i:1">
+          <rect x="80" y="324" width="560" height="162" rx="18" class="box gcp"/>
+          <text x="106" y="354" class="t2">LAYER 2 · SHARED VPC, PSC &amp; HYBRID CONNECTIVITY</text>
+          <g transform="translate(106 374)"><rect width="118" height="88" rx="12" class="box"/><use href="#gcp-vpc" x="41" y="14" width="36" height="36"/><text x="59" y="72" class="c b" style="font-size:12px">Shared VPC</text></g>
+          <g transform="translate(236 374)"><rect width="118" height="88" rx="12" class="box"/><use href="#gcp-psc" x="41" y="14" width="36" height="36"/><text x="59" y="72" class="c b" style="font-size:12px">PSC</text></g>
+          <g transform="translate(366 374)"><rect width="118" height="88" rx="12" class="box"/><use href="#gcp-interconnect" x="41" y="14" width="36" height="36"/><text x="59" y="72" class="c b" style="font-size:12px">Interconnect</text></g>
+          <g transform="translate(496 374)"><rect width="118" height="88" rx="12" class="box"/><use href="#gcp-fw" x="41" y="14" width="36" height="36"/><text x="59" y="72" class="c b" style="font-size:12px">Cloud NGFW</text></g>
+        </g>
+
+        <!-- Layer 1 (Base): Organization, Cloud Identity, KMS & Billing -->
+        <g class="g-rv" style="--i:0">
+          <rect x="56" y="534" width="608" height="162" rx="18" class="box"/>
+          <text x="82" y="564" class="t2">LAYER 1 · ORGANIZATION, CLOUD IDENTITY &amp; GUARDRAILS</text>
+          <g transform="translate(82 584)"><rect width="130" height="88" rx="12" class="box gcp"/><use href="#gcp-org" x="47" y="14" width="36" height="36"/><text x="65" y="72" class="c b" style="font-size:12px">Org &amp; Folders</text></g>
+          <g transform="translate(224 584)"><rect width="130" height="88" rx="12" class="box gcp"/><use href="#gcp-iam" x="47" y="14" width="36" height="36"/><text x="65" y="72" class="c b" style="font-size:12px">IAM &amp; Identity</text></g>
+          <g transform="translate(366 584)"><rect width="130" height="88" rx="12" class="box gcp"/><use href="#gcp-kms" x="47" y="14" width="36" height="36"/><text x="65" y="72" class="c b" style="font-size:12px">Cloud KMS</text></g>
+          <g transform="translate(508 584)"><rect width="130" height="88" rx="12" class="box gcp"/><use href="#gcp-billing" x="47" y="14" width="36" height="36"/><text x="65" y="72" class="c b" style="font-size:12px">Billing</text></g>
+        </g>
+
+        <!-- Upward inheritance connectors between stacked layers -->
+        <path d="M250 534V489" class="flow" marker-end="url(#lzc-arr)"/>
+        <path d="M470 534V489" class="flow" marker-end="url(#lzc-arr)"/>
+        <path d="M250 324V279" class="flow" marker-end="url(#lzc-arr)"/>
+        <path d="M470 324V279" class="flow" marker-end="url(#lzc-arr)"/>
+
+        <text x="360" y="760" class="t2 c">ORG HIERARCHY · SHARED VPC · HYBRID INTERCONNECT · VPC-SC</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 · RESOURCE HIERARCHY (pattern: svg.dia.w inside .fill + 3 principle cards) ============ -->
+<section class="slide" id="lz-hierarchy" data-chapter="Foundation" data-title="Isolate governance with Organization, Folders, and Projects">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Foundation · resource hierarchy</div>
+    <h2 class="rv" style="--i:1">Isolate governance with <b>Organization, Folders, and Projects</b></h2>
+    <p class="lede rv" style="--i:2">IAM bindings and Organization Policy constraints inherit downward, letting platform teams enforce guardrails once per environment.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+    <svg class="dia w" viewBox="0 0 1312 290" role="img" aria-label="Google Cloud resource hierarchy: Organization node linked to Organization Policy constraints and Cloud Billing accounts, branching into Common, Production, and Non-Production folders, each containing isolated Host, Security, Service, and CI/CD Projects.">
+      <defs>
+        <marker id="lzh-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+      </defs>
+      <!-- Org level -->
+      <g class="g-rv" style="--i:0">
+        <rect x="466" y="4" width="380" height="58" rx="12" class="box hl"/>
+        <use href="#gcp-org" x="480" y="16" width="34" height="34"/>
+        <text x="524" y="30" class="b">Organization (example.com)</text>
+        <text x="524" y="48" class="lbl">Cloud Identity · Org Policies · Audit Sink</text>
+
+        <path d="M466 33H388" class="ln thin" stroke-dasharray="4 4"/>
+        <rect x="148" y="10" width="240" height="46" rx="10" class="box gcp"/>
+        <use href="#ms-policy" x="158" y="20" width="26" height="26" class="ico"/>
+        <text x="192" y="30" class="b" style="font-size:12.5px">Org Policy Constraints</text>
+        <text x="192" y="46" class="lbl">Preventive root guardrails</text>
+
+        <path d="M846 33H924" class="ln thin" stroke-dasharray="4 4"/>
+        <rect x="924" y="10" width="240" height="46" rx="10" class="box gcp"/>
+        <use href="#gcp-billing" x="934" y="20" width="26" height="26"/>
+        <text x="968" y="30" class="b" style="font-size:12.5px">Cloud Billing Accounts</text>
+        <text x="968" y="46" class="lbl">Budgets &amp; BigQuery export</text>
+      </g>
+
+      <!-- Org -> Folders orthogonal trunk -->
+      <path d="M656 62V84M214 84H1098" class="ln"/>
+      <path d="M214 84V105" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M656 84V105" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M1098 84V105" class="ln" marker-end="url(#lzh-arr)"/>
+
+      <!-- Folder level -->
+      <g class="g-rv" style="--i:1">
+        <rect x="48" y="108" width="332" height="56" rx="10" class="box gcp"/>
+        <use href="#ms-account-tree" x="62" y="122" width="28" height="28" class="ico"/>
+        <text x="100" y="133" class="b" style="font-size:13px">fldr-common (Shared Services)</text>
+        <text x="100" y="151" class="lbl">Shared VPC Host · KMS · Logging · SCC</text>
+
+        <rect x="490" y="108" width="332" height="56" rx="10" class="box gcp"/>
+        <use href="#ms-account-tree" x="504" y="122" width="28" height="28" class="ico"/>
+        <text x="542" y="133" class="b" style="font-size:13px">fldr-production</text>
+        <text x="542" y="151" class="lbl">Enforced VPC-SC · CMEK · Change gates</text>
+
+        <rect x="932" y="108" width="332" height="56" rx="10" class="box gcp"/>
+        <use href="#ms-account-tree" x="946" y="122" width="28" height="28" class="ico"/>
+        <text x="984" y="133" class="b" style="font-size:13px">fldr-non-production</text>
+        <text x="984" y="151" class="lbl">Dev &amp; staging · Dry-run perimeter tests</text>
+      </g>
+
+      <!-- Folders -> Projects connectors -->
+      <path d="M214 164V186M107 186H321" class="ln"/>
+      <path d="M107 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M321 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+
+      <path d="M656 164V186M549 186H763" class="ln"/>
+      <path d="M549 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M763 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+
+      <path d="M1098 164V186M991 186H1205" class="ln"/>
+      <path d="M991 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M1205 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+
+      <!-- Project level (6 projects) -->
+      <g class="g-rv" style="--i:2">
+        <rect x="8" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-vpc" x="18" y="228" width="30" height="30"/>
+        <text x="56" y="241" class="b" style="font-size:12.5px">Host Project</text>
+        <text x="56" y="259" class="lbl">Shared VPC &amp; DNS</text>
+
+        <rect x="222" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-scc" x="232" y="228" width="30" height="30"/>
+        <text x="270" y="241" class="b" style="font-size:12.5px">Security &amp; Logs</text>
+        <text x="270" y="259" class="lbl">KMS · SCC · Audit</text>
+
+        <rect x="450" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-project" x="460" y="228" width="30" height="30"/>
+        <text x="498" y="241" class="b" style="font-size:12.5px">Prod App Project</text>
+        <text x="498" y="259" class="lbl">Cloud Run · GKE</text>
+
+        <rect x="664" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-bigquery" x="674" y="228" width="30" height="30"/>
+        <text x="712" y="241" class="b" style="font-size:12.5px">Prod Data Project</text>
+        <text x="712" y="259" class="lbl">BigQuery · Storage</text>
+
+        <rect x="892" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-project" x="902" y="228" width="30" height="30"/>
+        <text x="940" y="241" class="b" style="font-size:12.5px">Dev Workload</text>
+        <text x="940" y="259" class="lbl">Non-prod VPC</text>
+
+        <rect x="1106" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-build" x="1116" y="228" width="30" height="30"/>
+        <text x="1154" y="241" class="b" style="font-size:12.5px">CI/CD Project</text>
+        <text x="1154" y="259" class="lbl">Cloud Build IaC</text>
+      </g>
+    </svg>
+  </div>
+  <div class="grid g3 rv" style="--i:4">
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#ms-policy"/></svg><h4>Least-privilege inheritance</h4></div><p>Bind broad read and audit roles on folders; grant workload permissions only inside service projects.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-vpc"/></svg><h4>Environment isolation</h4></div><p>Separate production, non-production, and shared services into distinct folders and Shared VPCs.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-billing"/></svg><h4>Exact cost attribution</h4></div><p>One project per workload boundary maps budgets, quotas, and BigQuery billing exports cleanly.</p></div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">Resource hierarchy</a> · <a href="https://docs.cloud.google.com/architecture/landing-zones">Landing zone design in Google Cloud</a></div>
+</section>
+
+<!-- ============ 03 · REFERENCE LANDING ZONE ARCHITECTURE (pattern: full-width resource-level SVG) ============ -->
+<section class="slide" id="lz-architecture" data-chapter="Foundation" data-title="Reference landing zone: Shared VPC, hybrid connectivity, and VPC-SC">
+  <div class="head" style="margin-bottom:10px">
+    <div class="eyebrow rv" style="--i:0">Reference landing zone · resource level</div>
+    <h2 class="compact rv" style="--i:1">Shared VPC, hybrid connectivity, and <b>VPC Service Controls</b></h2>
+  </div>
+  <div class="dia-wrap rv" style="--i:2">
+    <svg class="dia" viewBox="0 0 1312 548" role="img" aria-label="Google Cloud Security Foundations landing zone architecture: External HTTPS traffic enters through Global External ALB and Cloud Armor to Cloud NGFW in the Shared VPC Host Project. On-premises networks connect over Cloud Interconnect and HA Cloud VPN to Cloud Router. Attached Service Projects run Cloud Run, GKE Autopilot, and Shielded Compute Engine VMs with zero external IPs and reach BigQuery, Cloud Storage, and managed databases via Private Service Connect inside a VPC Service Controls perimeter. Centralized Security, Cloud KMS, Secret Manager, Cloud Logging, and Cloud Audit Logs projects govern the organization.">
+      <defs>
+        <marker id="lza-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+        <marker id="lza-arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead warn"/></marker>
+      </defs>
+
+      <!-- Col 1: Edge Ingress & On-Premises Hybrid (x=0..164) -->
+      <g class="g-rv" style="--i:0">
+        <rect x="0" y="54" width="164" height="96" rx="12" class="box"/>
+        <use href="#gcp-lb" x="12" y="66" width="28" height="28"/>
+        <text x="48" y="80" class="b">External ALB</text>
+        <text x="48" y="96" class="lbl">+ Cloud Armor</text>
+        <text x="12" y="132" class="lbl">TLS edge + WAF policy</text>
+
+        <rect x="0" y="196" width="164" height="96" rx="12" class="box"/>
+        <use href="#ms-domain" x="12" y="208" width="28" height="28" class="ico"/>
+        <text x="48" y="222" class="b">On-Premises</text>
+        <text x="48" y="238" class="lbl">Enterprise DC</text>
+        <text x="12" y="274" class="lbl">RFC 1918 · BGP peers</text>
+
+        <rect x="0" y="340" width="164" height="128" rx="12" class="box hl"/>
+        <use href="#gcp-interconnect" x="12" y="352" width="28" height="28"/>
+        <text x="48" y="366" class="b">Interconnect</text>
+        <text x="48" y="382" class="lbl">Dedicated / Cross</text>
+        <use href="#gcp-vpn" x="12" y="406" width="28" height="28"/>
+        <text x="48" y="420" class="b">HA Cloud VPN</text>
+        <text x="48" y="436" class="lbl">Encrypted HA</text>
+      </g>
+
+      <!-- Outer Organization Boundary (x=194..1312) -->
+      <rect x="194" y="0" width="1118" height="548" rx="16" class="box zone"/>
+      <use href="#gcp-org" x="208" y="10" width="22" height="22"/>
+      <text x="238" y="26" class="t2">GOOGLE CLOUD ORGANIZATION · SECURITY FOUNDATIONS LANDING ZONE</text>
+
+      <!-- Zone A: Shared VPC Host Project (x=210..530) -->
+      <g class="g-rv" style="--i:1">
+        <rect x="210" y="42" width="320" height="386" rx="14" class="box zone2"/>
+        <use href="#gcp-vpc" x="222" y="49" width="20" height="20"/>
+        <text x="248" y="64" class="t2">SHARED VPC HOST PROJECT</text>
+        <text x="222" y="87" class="lbl">Global VPC · Multi-region subnets</text>
+
+        <rect x="222" y="96" width="296" height="320" rx="10" class="box sub"/>
+        <rect x="234" y="108" width="272" height="50" rx="9" class="box"/>
+        <use href="#gcp-fw" x="244" y="118" width="30" height="30"/>
+        <text x="282" y="130" class="b" style="font-size:12.5px">Cloud NGFW</text>
+        <text x="282" y="147" class="lbl">Hierarchical firewall policies</text>
+
+        <rect x="234" y="168" width="272" height="50" rx="9" class="box gcp"/>
+        <use href="#gcp-psc" x="244" y="178" width="30" height="30"/>
+        <text x="282" y="190" class="b" style="font-size:12.5px">Private Service Connect</text>
+        <text x="282" y="207" class="lbl">Private Google APIs &amp; producers</text>
+
+        <rect x="234" y="228" width="272" height="50" rx="9" class="box"/>
+        <use href="#gcp-nat" x="244" y="238" width="30" height="30"/>
+        <text x="282" y="250" class="b" style="font-size:12.5px">Cloud NAT</text>
+        <text x="282" y="267" class="lbl">Controlled outbound egress</text>
+
+        <rect x="234" y="288" width="272" height="50" rx="9" class="box"/>
+        <use href="#gcp-dns" x="244" y="298" width="30" height="30"/>
+        <text x="282" y="310" class="b" style="font-size:12.5px">Cloud DNS</text>
+        <text x="282" y="327" class="lbl">Private zones &amp; hybrid forwarding</text>
+
+        <rect x="234" y="348" width="272" height="50" rx="9" class="box"/>
+        <use href="#gcp-router" x="244" y="358" width="30" height="30"/>
+        <text x="282" y="370" class="b" style="font-size:12.5px">Cloud Router</text>
+        <text x="282" y="387" class="lbl">Dynamic BGP route exchange</text>
+      </g>
+
+      <!-- Zone B: Attached Service Projects (x=560..888) -->
+      <g class="g-rv" style="--i:2">
+        <rect x="560" y="42" width="328" height="386" rx="14" class="box gcp"/>
+        <use href="#gcp-project" x="572" y="49" width="20" height="20"/>
+        <text x="598" y="64" class="t2">ATTACHED SERVICE PROJECTS</text>
+        <text x="572" y="87" class="lbl">Teams deploy onto Host subnets</text>
+
+        <rect x="572" y="96" width="304" height="320" rx="10" class="box sub"/>
+        <text x="584" y="114" class="lbl">Regional Subnets (us-central1 / us-east4)</text>
+
+        <rect x="584" y="126" width="280" height="82" rx="10" class="box"/>
+        <use href="#gcp-run" x="596" y="138" width="32" height="32"/>
+        <text x="636" y="152" class="b" style="font-size:12.5px">Serverless Apps</text>
+        <text x="636" y="169" class="lbl">Cloud Run · Direct VPC</text>
+        <text x="596" y="194" class="lbl">Internal ingress, zero public IPs</text>
+
+        <rect x="584" y="224" width="280" height="82" rx="10" class="box"/>
+        <use href="#gcp-gke" x="596" y="236" width="32" height="32"/>
+        <text x="636" y="250" class="b" style="font-size:12.5px">Container Platform</text>
+        <text x="636" y="267" class="lbl">GKE Autopilot · Private nodes</text>
+        <text x="596" y="292" class="lbl">Workload Identity Federation</text>
+
+        <rect x="584" y="322" width="280" height="82" rx="10" class="box"/>
+        <use href="#gcp-compute" x="596" y="334" width="32" height="32"/>
+        <text x="636" y="348" class="b" style="font-size:12.5px">VM Workloads</text>
+        <text x="636" y="365" class="lbl">Compute Engine · Shielded VMs</text>
+        <text x="596" y="390" class="lbl">External IPs blocked by Org Policy</text>
+      </g>
+
+      <!-- Zone C: VPC Service Controls Perimeter (x=918..1296) -->
+      <g class="g-rv" style="--i:3">
+        <rect x="918" y="42" width="378" height="386" rx="14" class="box warnz"/>
+        <use href="#gcp-vpcsc" x="930" y="49" width="20" height="20"/>
+        <text x="956" y="64" class="t2">VPC SERVICE CONTROLS PERIMETER</text>
+        <text x="930" y="87" class="lbl">Context-aware data exfiltration boundary</text>
+
+        <rect x="930" y="104" width="354" height="90" rx="10" class="box hl"/>
+        <use href="#gcp-bigquery" x="942" y="122" width="36" height="36"/>
+        <text x="988" y="138" class="b" style="font-size:12.5px">BigQuery</text>
+        <text x="988" y="156" class="lbl">Enterprise analytics warehouse</text>
+        <text x="942" y="182" class="lbl">Perimeter-restricted private API access</text>
+
+        <rect x="930" y="210" width="354" height="90" rx="10" class="box"/>
+        <use href="#gcp-storage" x="942" y="228" width="36" height="36"/>
+        <text x="988" y="244" class="b" style="font-size:12.5px">Cloud Storage</text>
+        <text x="988" y="262" class="lbl">Dual-region buckets &amp; data lake</text>
+        <text x="942" y="288" class="lbl">CMEK encryption + Uniform bucket access</text>
+
+        <rect x="930" y="316" width="354" height="90" rx="10" class="box"/>
+        <use href="#gcp-sql" x="942" y="334" width="36" height="36"/>
+        <text x="988" y="350" class="b" style="font-size:12.5px">Managed Databases</text>
+        <text x="988" y="368" class="lbl">Cloud SQL &amp; AlloyDB via PSC</text>
+        <text x="942" y="394" class="lbl">Private IP connectivity only</text>
+      </g>
+
+      <!-- Bottom Strip: Centralized Security, KMS & Logging Projects (x=210..1296) -->
+      <g class="g-rv" style="--i:4">
+        <rect x="210" y="450" width="1086" height="86" rx="12" class="box grey"/>
+        <text x="224" y="468" class="t2">CENTRALIZED SECURITY, KMS &amp; AUDIT LOGGING PROJECTS</text>
+
+        <rect x="224" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-scc" x="234" y="489" width="24" height="24"/>
+        <text x="266" y="498" class="b" style="font-size:12px">Security Cmd Center</text>
+        <text x="266" y="514" class="lbl">Org-wide posture</text>
+
+        <rect x="438" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-kms" x="448" y="489" width="24" height="24"/>
+        <text x="480" y="498" class="b" style="font-size:12px">Cloud KMS</text>
+        <text x="480" y="514" class="lbl">Dedicated KMS project</text>
+
+        <rect x="652" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-secret" x="662" y="489" width="24" height="24"/>
+        <text x="694" y="498" class="b" style="font-size:12px">Secret Manager</text>
+        <text x="694" y="514" class="lbl">Central secret store</text>
+
+        <rect x="866" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-logging" x="876" y="489" width="24" height="24"/>
+        <text x="908" y="498" class="b" style="font-size:12px">Cloud Logging</text>
+        <text x="908" y="514" class="lbl">Org log router sink</text>
+
+        <rect x="1080" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-audit" x="1090" y="489" width="24" height="24"/>
+        <text x="1122" y="498" class="b" style="font-size:12px">Cloud Audit Logs</text>
+        <text x="1122" y="514" class="lbl">Immutable retention</text>
+      </g>
+
+      <!-- Clean orthogonal connectors through 30px gutters -->
+      <path d="M164 130H231" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M82 292V337" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M164 373H231" class="flow" marker-end="url(#lza-arr)"/>
+
+      <!-- Gutter A->B (x=545): Host Project <-> Service Projects -->
+      <path d="M506 133H545M506 193H545M506 253H545M506 313H545" class="ln"/>
+      <path d="M545 133V363" class="flow"/>
+      <path d="M545 167H581" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M545 265H581" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M545 363H581" class="flow" marker-end="url(#lza-arr)"/>
+
+      <!-- Gutter B->C (x=903): Service Projects -> VPC-SC Perimeter via PSC -->
+      <path d="M864 167H903M864 265H903M864 363H903" class="flow"/>
+      <path d="M903 149V361" class="flow"/>
+      <path d="M903 149H927" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M903 255H927" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M903 361H927" class="flow" marker-end="url(#lza-arr)"/>
+
+      <!-- Control plane links across y=428..450 gap -->
+      <path d="M370 450V430" class="ln thin" stroke-dasharray="3 3"/>
+      <path d="M724 450V430" class="ln thin" stroke-dasharray="3 3"/>
+      <path d="M1107 450V430" class="ln thin" stroke-dasharray="3 3"/>
+
+      <!-- Numbered pins 1..6 -->
+      <g>
+        <circle cx="179" cy="130" r="11" class="pin"/><text x="179" y="134.5" class="pin-t">1</text>
+        <circle cx="179" cy="373" r="11" class="pin"/><text x="179" y="377.5" class="pin-t">2</text>
+        <circle cx="545" cy="167" r="11" class="pin"/><text x="545" y="171.5" class="pin-t">3</text>
+        <circle cx="903" cy="204" r="11" class="pin"/><text x="903" y="208.5" class="pin-t">4</text>
+        <circle cx="545" cy="313" r="11" class="pin"/><text x="545" y="317.5" class="pin-t">5</text>
+        <circle cx="724" cy="439" r="11" class="pin"/><text x="724" y="443.5" class="pin-t">6</text>
+      </g>
+    </svg>
+  </div>
+  <div class="legend rv" style="--i:3;--cols:6">
+    <div><b>1</b>External HTTPS enters via Global External ALB + Cloud Armor into Cloud NGFW</div>
+    <div><b>2</b>On-premises networks link over Cloud Interconnect or HA VPN to Cloud Router</div>
+    <div><b>3</b>Attached Service Projects consume Host subnets with zero external IPs</div>
+    <div><b>4</b>Workloads reach BigQuery, Storage, and databases privately via PSC in VPC-SC</div>
+    <div><b>5</b>Cloud DNS and Cloud NAT govern private name resolution and controlled egress</div>
+    <div><b>6</b>Centralized SCC, Cloud KMS, Secret Manager, and Audit Logs govern every folder</div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/blueprints/security-foundations">Security Foundations Blueprint</a> · <a href="https://docs.cloud.google.com/architecture/best-practices-vpc-design">Best practices for VPC design</a> · <a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls</a></div>
+</section>
+
+<!-- ============ 04 · DEPLOYMENT ARCHETYPES (pattern: 6-row comparison table) ============ -->
+<section class="slide" id="lz-archetypes" data-chapter="Resilience" data-title="Match deployment archetypes to availability and residency goals">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Resilience · deployment archetypes</div>
+    <h2 class="rv" style="--i:1">Match <b>deployment archetypes</b> to availability and residency goals</h2>
+    <p class="lede rv" style="--i:2">Pick the simplest topology that meets SLA, recovery, latency, and residency targets.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <table class="t">
+    <thead>
+      <tr>
+        <th style="width:15%">Archetype</th>
+        <th style="width:25%">Fault boundary</th>
+        <th style="width:32%">Strengths</th>
+        <th style="width:28%">Primary trade-off</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Zonal</td>
+        <td data-label="Fault boundary">Single zone</td>
+        <td data-label="Strengths">Lowest cost, minimal latency</td>
+        <td data-label="Primary trade-off">Zone outage causes downtime</td>
+      </tr>
+      <tr>
+        <td>Regional</td>
+        <td data-label="Fault boundary">Multiple zones</td>
+        <td data-label="Strengths"><span class="yes">Survives zone loss</span>; clear residency</td>
+        <td data-label="Primary trade-off">Regional outage disrupts service</td>
+      </tr>
+      <tr>
+        <td>Multi-regional</td>
+        <td data-label="Fault boundary">Two or more regions</td>
+        <td data-label="Strengths">Survives regional loss; lower latency</td>
+        <td data-label="Primary trade-off">Cross-region replication cost</td>
+      </tr>
+      <tr>
+        <td>Global</td>
+        <td data-label="Fault boundary">Global ALB + multi-region</td>
+        <td data-label="Strengths">Highest uptime, uniform global reach</td>
+        <td data-label="Primary trade-off">Strict consistency and residency</td>
+      </tr>
+      <tr>
+        <td>Hybrid</td>
+        <td data-label="Fault boundary">On-prem + Google Cloud</td>
+        <td data-label="Strengths">Keeps regulated tiers on-premises</td>
+        <td data-label="Primary trade-off">Interconnect and split ops</td>
+      </tr>
+      <tr>
+        <td>Multicloud</td>
+        <td data-label="Fault boundary">Google + other clouds</td>
+        <td data-label="Strengths">Best-of-breed cross-cloud services</td>
+        <td data-label="Primary trade-off">Egress, identity, and skill overhead</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout rv" style="--i:4"><b>Landing zone rule:</b> default to Regional; adopt Multi-regional or Global only when RTO/RPO justifies replication.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/deployment-archetypes">Deployment archetypes</a> · <a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a></div>
+</section>
+
+<!-- ============ 05 · WELL-ARCHITECTED PILLARS (pattern: 6 compact cards) ============ -->
+<section class="slide" id="lz-waf" data-chapter="Well-Architected" data-title="Six Well-Architected pillars shape every foundation trade-off">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Well-Architected Framework · six pillars</div>
+    <h2 class="rv" style="--i:1">Six <b>Well-Architected pillars</b> shape every foundation trade-off</h2>
+    <p class="lede rv" style="--i:2">Every landing zone guardrail optimizes one pillar while introducing an explicit operational or cost trade-off to govern.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="grid g3">
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-build"/></svg><h4>Operational excellence</h4></div><p>Codify folders and VPCs in Terraform with Cloud Build; trade-off is upfront review discipline.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-scc"/></svg><h4>Security, privacy &amp; compliance</h4></div><p>Enforce Org Policies, CMEK, and VPC-SC; trade-off is structured exception governance.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-interconnect"/></svg><h4>Reliability</h4></div><p>Deploy multi-zone subnets and redundant Interconnect; trade-off is higher baseline network spend.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-billing"/></svg><h4>Cost optimization</h4></div><p>Export billing to BigQuery with folder budgets; trade-off is stricter project labeling and quotas.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#ms-speed"/></svg><h4>Performance optimization</h4></div><p>Terminate traffic close to users with Global ALB; trade-off is regional capacity planning.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#ms-eco"/></svg><h4>Sustainability</h4></div><p>Choose low-carbon regions and scale-to-zero Cloud Run; trade-off is latency versus carbon-free energy.</p></div>
+  </div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a></div>
+</section>
+
+<!-- ============ 06 · GITOPS DELIVERY (pattern: 4-step arrowrow + tint cards + callout) ============ -->
+<section class="slide" id="lz-gitops" data-chapter="Operations" data-title="Deliver foundations declaratively with Terraform and Cloud Build">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Operations · GitOps delivery</div>
+    <h2 class="rv" style="--i:1">Deliver foundations <b>declaratively with Terraform and Cloud Build</b></h2>
+    <p class="lede rv" style="--i:2">Eliminate console drift: every folder, subnet, firewall, and VPC-SC change ships through reviewed code.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="grid arrowrow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="step"><div class="n">1</div><svg class="ic" aria-hidden="true"><use href="#ms-code"/></svg><h4>Terraform IaC</h4><p>Model folders, Shared VPC, IAM, and VPC-SC in Git modules.</p></div>
+    <div class="step"><div class="n">2</div><svg class="ic" aria-hidden="true"><use href="#gcp-build"/></svg><h4>Cloud Build checks</h4><p>Run terraform plan, policy checks, and dry-run perimeter diffs.</p></div>
+    <div class="step"><div class="n">3</div><svg class="ic" aria-hidden="true"><use href="#ms-shield"/></svg><h4>Peer approval</h4><p>Platform and security owners approve diffs before prod promotion.</p></div>
+    <div class="step"><div class="n">4</div><svg class="ic" aria-hidden="true"><use href="#gcp-scc"/></svg><h4>Detective ops</h4><p>Security Command Center and Audit Logs flag out-of-band drift.</p></div>
+  </div>
+  </div>
+  <div class="grid g3 rv" style="--i:4">
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-wif"/></svg><h4>Keyless CI/CD</h4></div><p>Short-lived Workload Identity tokens replace static keys.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-audit"/></svg><h4>Audit traceability</h4></div><p>Every resource change maps from commit to Cloud Audit Logs.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-vpcsc"/></svg><h4>Dry-run perimeters</h4></div><p>Test VPC-SC rules in dry-run mode before production enforcement.</p></div>
+  </div>
+  <div class="callout rv" style="--i:5"><b>Baseline rule:</b> bootstrap once with break-glass controls, then route every foundation change through GitOps.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/blueprints/security-foundations">Security Foundations Blueprint</a> · <a href="https://docs.cloud.google.com/build/docs/overview">Cloud Build overview</a></div>
+</section>
+
+<!-- ============ 07 · REFERENCES (pattern: verification stamp + grouped official docs) ============ -->
+<section class="slide" id="references" data-chapter="References" data-title="References">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">References</div>
+    <h2 class="rv" style="--i:1">Every landing zone choice, <b>grounded in official docs</b></h2>
+    <div class="rv" style="--i:2;margin-top:16px"><span class="stamp"><svg aria-hidden="true"><use href="#ms-check"/></svg>Verified against official Google Cloud documentation · 29 November 2026</span></div>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="refs">
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-org"/></svg>Landing Zones &amp; Hierarchy</h4><ul>
+      <li><a href="https://docs.cloud.google.com/architecture/landing-zones">Landing zone design in Google Cloud</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/architecture/blueprints/security-foundations">Google Cloud Security Foundations Blueprint</a> <span>Blueprints</span></li>
+      <li><a href="https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">Resource hierarchy</a> <span>Resource Manager</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-vpc"/></svg>Networking &amp; Connectivity</h4><ul>
+      <li><a href="https://docs.cloud.google.com/architecture/best-practices-vpc-design">Best practices for VPC design</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/vpc/docs/shared-vpc">Shared VPC overview</a> <span>VPC</span></li>
+      <li><a href="https://docs.cloud.google.com/vpc/docs/private-service-connect">Private Service Connect</a> <span>VPC</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-scc"/></svg>Security &amp; Governance</h4><ul>
+      <li><a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls overview</a> <span>VPC-SC</span></li>
+      <li><a href="https://docs.cloud.google.com/iam/docs/overview">IAM overview</a> <span>IAM</span></li>
+      <li><a href="https://docs.cloud.google.com/kms/docs">Cloud KMS documentation</a> <span>Cloud KMS</span></li>
+      <li><a href="https://docs.cloud.google.com/secret-manager/docs">Secret Manager documentation</a> <span>Secret Manager</span></li>
+      <li><a href="https://docs.cloud.google.com/security-command-center/docs/concepts-security-command-center-overview">Security Command Center overview</a> <span>SCC</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#ms-layers"/></svg>Framework &amp; Automation</h4><ul>
+      <li><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/architecture/deployment-archetypes">Deployment archetypes</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/build/docs/overview">Cloud Build overview</a> <span>Cloud Build</span></li>
+      <li><a href="https://cloud.google.com/icons">Official Google Cloud icons</a> <span>Architecture Center</span></li>
+    </ul></div>
+  </div>
+  </div>
+</section>
+<!-- SLIDES:END -->
+    </div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="counter" id="counter" aria-hidden="true"></div>
+    <nav class="progress" id="progress" aria-label="Chapters"></nav>
+    <div class="navgroup">
+      <button class="navbtn" id="prev" type="button" aria-label="Previous slide"><svg aria-hidden="true"><use href="#ms-prev"/></svg>Previous</button>
+      <button class="navbtn primary" id="next" type="button" aria-label="Next slide">Next<svg aria-hidden="true"><use href="#ms-next"/></svg></button>
+    </div>
+  </footer>
+
+  <div class="menu" id="menu" role="dialog" aria-label="All slides" aria-modal="false"><div class="menu-grid" id="menuGrid"></div></div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<!-- ICON-SPRITE:START -->
+<!-- Material Symbols: https://github.com/google/material-design-icons
+Google Material Symbols
+Source: https://github.com/google/material-design-icons
+License: Apache License, Version 2.0 (January 2004)
+
+Copyright Google LLC
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="gcp-audit" viewBox="0 0 24 24" data-src="gcp-svc:cloud_audit_logs/cloud_audit_logs.svg"><g><g><g><path id="gcp-audit-Fill-3" d="M12.77,12.72a1.07,1.07,0,0,1-1.52,0L9.76,11.23l.76-.76L12,11.93l4.2-4.2.81.79Z" style="fill:#4285f4"/><path id="gcp-audit-Fill-10" d="M16,11.59a.91.91,0,0,0-.81.81,3.21,3.21,0,0,1-2.86,2.76,3.25,3.25,0,0,1-1.84-.36,3.19,3.19,0,0,1,1.2-6,3.07,3.07,0,0,1,1.21.13.9.9,0,0,0,1-.28h0a.91.91,0,0,0-.4-1.45A5,5,0,0,0,7,12.49,5,5,0,0,0,12.48,17,5,5,0,0,0,17,12.63a.91.91,0,0,0-1-1Z" style="fill:#669df6"/><path id="gcp-audit-Fill-16" d="M12,18a2,2,0,1,1-2,2,2,2,0,0,1,2-2" style="fill:#aecbfa"/><path id="gcp-audit-Fill-16-2" d="M12,2a2,2,0,1,1-2,2,2,2,0,0,1,2-2" style="fill:#aecbfa"/><rect id="gcp-audit-Rectangle" width="24" height="24" style="fill:none"/></g></g><path d="M18,20a1,1,0,0,1-.71-1.7L20,15.59V8.41L17.31,5.7a1,1,0,0,1,0-1.41,1,1,0,0,1,1.42,0l3,3A1,1,0,0,1,22,8v8a1,1,0,0,1-.29.7l-3,3A1,1,0,0,1,18,20Z" style="fill:#4285f4"/><path d="M6,20a1,1,0,0,1-.71-.3l-3-3A1,1,0,0,1,2,16V8a1,1,0,0,1,.29-.71l3-3a1,1,0,0,1,1.42,0,1,1,0,0,1,0,1.41L4,8.41v7.18L6.69,18.3a1,1,0,0,1,0,1.42A1,1,0,0,1,6,20Z" style="fill:#669df6"/></g></symbol>
+<symbol id="gcp-bigquery" viewBox="0 0 512 512" data-src="gcp-core:BigQuery/SVG/BigQuery-512-color.svg"><g id="gcp-bigquery-bounding_box"><rect width="512" height="512" style="fill: none"/></g><g id="gcp-bigquery-art"><path d="M311.9,418.9c-8.8,0-16-7.2-16-16v-145.8c0-8.8,7.2-16,16-16s16,7.2,16,16v145.8c0,8.8-7.2,16-16,16h0Z" style="fill: #34a853"/><path d="M147.6,418.9c-8.8,0-16-7.2-16-16v-200.5c0-8.8,7.2-16,16-16s16,7.2,16,16v200.5c0,8.8-7.2,16-16,16Z" style="fill: #34a853"/><path d="M229.8,437.4c-8.8,0-16-7.2-16-16V147.6c0-8.8,7.2-16,16-16s16,7.2,16,16v273.7c0,8.8-7.2,16-16,16h0Z" style="fill: #34a853"/><path d="M229.8,437.4c-114.5,0-207.6-93.1-207.6-207.6h32c0,96.8,78.8,175.6,175.6,175.6s175.6-78.8,175.6-175.6h32c0,114.5-93.1,207.6-207.6,207.6h0Z" style="fill: #fbbc04"/><path d="M437.4,229.8h-32c0-96.8-78.8-175.6-175.6-175.6S54.1,132.9,54.1,229.8H22.1c0-114.5,93.2-207.7,207.7-207.7s207.6,93.1,207.6,207.6h0Z" style="fill: #ea4335"/><path d="M487.4,464.8l-100-100c32.3-37.6,49.9-85,49.9-135.1s-21.6-107.6-60.8-146.8l-22.6,22.6c33.2,33.2,51.4,77.3,51.4,124.2s-18.3,90.9-51.5,124.1h0c-5,5-7.5,7-11.8,10.8l122.8,122.8c3.1,3.1,7.2,4.7,11.3,4.7h0c4.1,0,8.2-1.6,11.3-4.7,6.2-6.2,6.2-16.4,0-22.6h0Z" style="fill: #4285f4"/></g></symbol>
+<symbol id="gcp-billing" viewBox="0 0 24 24" data-src="gcp-svc:billing/billing.svg"><g><rect y="0" fill="none" width="24" height="24"/><g transform="translate(0.000000, 5.000000)"><path fill-rule="evenodd" fill="#85A4E6" d="M22.5,15.2h-21c-0.8,0-1.5-0.7-1.5-1.5V0.2c0-0.8,0.7-1.5,1.5-1.5h21    c0.8,0,1.5,0.7,1.5,1.5v13.5C24,14.6,23.3,15.2,22.5,15.2L22.5,15.2z"/><path fill-rule="evenodd" fill="#5C85DE" d="M22.5,15.2H12V-1.2h10.5c0.8,0,1.5,0.7,1.5,1.5v13.5C24,14.6,23.3,15.2,22.5,15.2    L22.5,15.2z"/><rect y="1" fill-rule="evenodd" fill="#5C85DE" width="24" height="3"/><rect id="gcp-billing-Rectangle-path_00000135674211772856346760000002730362558129152162_" x="12" y="1" fill-rule="evenodd" fill="#3367D6" width="12" height="3"/><rect id="gcp-billing-Rectangle-path_00000127732411686421387230000005866310280904328323_" x="2.2" y="5.5" fill-rule="evenodd" fill="#FFFFFF" width="19.5" height="2.2"/><rect id="gcp-billing-Rectangle-path_00000144336547962367256270000004601864478366739619_" x="2.2" y="10" fill-rule="evenodd" fill="#5C85DE" width="4.5" height="3"/><rect id="gcp-billing-Rectangle-path_00000167372342969776731770000010922900929549315211_" x="13.5" y="10.8" fill-rule="evenodd" fill="#FFFFFF" width="1.5" height="1.5"/><rect id="gcp-billing-Rectangle-path_00000026865061745408398040000018034195747439422142_" x="16.5" y="10.8" fill-rule="evenodd" fill="#FFFFFF" width="1.5" height="1.5"/><rect id="gcp-billing-Rectangle-path_00000169543108220145060960000001220724486439157930_" x="19.5" y="10.8" fill-rule="evenodd" fill="#FFFFFF" width="1.5" height="1.5"/></g></g></symbol>
+<symbol id="gcp-build" viewBox="0 0 24 24" data-src="gcp-svc:cloud_build/cloud_build.svg"><g><g><g><g><polygon points="12.15 16.24 15.67 14.21 15.67 10.15 14.49 9.46 10.97 15.56 12.15 16.24" style="fill:#4285f4"/><polygon points="8.63 10.15 8.63 14.21 9.81 14.89 13.34 8.8 12.15 8.11 8.63 10.15" style="fill:#669df6"/></g></g></g><polygon points="11.46 17.45 7.24 15.01 7.24 10.15 3.49 7.98 3.49 17.18 11.46 21.78 11.46 17.45" style="fill:#aecbfa"/><polygon points="7.93 8.95 12.15 6.51 16.37 8.95 20.13 6.78 12.15 2.17 4.17 6.78 7.93 8.95" style="fill:#aecbfa"/><polygon points="17.06 15.01 12.84 17.45 12.84 21.78 20.82 17.18 20.82 7.98 17.06 10.15 17.06 15.01" style="fill:#aecbfa"/></g></symbol>
+<symbol id="gcp-compute" viewBox="0 0 512 512" data-src="gcp-core:Compute Engine/SVG/ComputeEngine-512-color-rgb.svg"><g id="gcp-compute-bounding_box"><rect width="512" height="512" style="fill: none"/></g><g id="gcp-compute-art"><path d="M380.7,396.7h-249.3c-8.8,0-16-7.2-16-16v-249.3c0-8.8,7.2-16,16-16h249.3c8.8,0,16,7.2,16,16v249.3c0,8.8-7.2,16-16,16ZM147.3,364.7h217.3v-217.3h-217.3v217.3Z" style="fill: #4285f4"/><path d="M147.3,364.7h-32v-233.3c0-8.8,7.2-16,16-16h146.1v32h-130.1v217.3h0Z" style="fill: #fbbc04"/><path d="M443,364.7h-62.3c-8.8,0-16-7.2-16-16s7.2-16,16-16h62.3c8.8,0,16,7.2,16,16s-7.2,16-16,16Z" style="fill: #4285f4"/><path d="M443,272h-62.3c-8.8,0-16-7.2-16-16s7.2-16,16-16h62.3c8.8,0,16,7.2,16,16s-7.2,16-16,16Z" style="fill: #ea4335"/><path d="M443,178.5h-62.3c-8.8,0-16-7.2-16-16s7.2-16,16-16h62.3c8.8,0,16,7.2,16,16s-7.2,16-16,16Z" style="fill: #ea4335"/><path d="M349.5,147.3c-8.8,0-16-7.2-16-16v-62.3c0-8.8,7.2-16,16-16s16,7.2,16,16v62.3c0,8.8-7.2,16-16,16Z" style="fill: #ea4335"/><path d="M256,147.3c-8.8,0-16-7.2-16-16v-62.3c0-8.8,7.2-16,16-16s16,7.2,16,16v62.3c0,8.8-7.2,16-16,16Z" style="fill: #ea4335"/><path d="M162.5,147.3c-8.8,0-16-7.2-16-16v-62.3c0-8.8,7.2-16,16-16s16,7.2,16,16v62.3c0,8.8-7.2,16-16,16Z" style="fill: #fbbc04"/><path d="M315,331h-118c-8.8,0-16-7.2-16-16v-118c0-8.8,7.2-16,16-16h118c8.8,0,16,7.2,16,16v118c0,8.8-7.2,16-16,16ZM213,299h86v-86h-86v86Z" style="fill: #34a853"/><path d="M396.7,332.7h-32v-185.3h-124.6v-32h140.6c8.8,0,16,7.2,16,16v201.3Z" style="fill: #ea4335"/><path d="M162.5,459c-8.8,0-16-7.2-16-16v-62.3c0-8.8,7.2-16,16-16s16,7.2,16,16v62.3c0,8.8-7.2,16-16,16Z" style="fill: #4285f4"/><path d="M256,459c-8.8,0-16-7.2-16-16v-62.3c0-8.8,7.2-16,16-16s16,7.2,16,16v62.3c0,8.8-7.2,16-16,16Z" style="fill: #4285f4"/><path d="M349.5,459c-8.8,0-16-7.2-16-16v-62.3c0-8.8,7.2-16,16-16s16,7.2,16,16v62.3c0,8.8-7.2,16-16,16Z" style="fill: #4285f4"/><path d="M131.3,178.5h-62.3c-8.8,0-16-7.2-16-16s7.2-16,16-16h62.3c8.8,0,16,7.2,16,16s-7.2,16-16,16Z" style="fill: #fbbc04"/><path d="M131.3,272h-62.3c-8.8,0-16-7.2-16-16s7.2-16,16-16h62.3c8.8,0,16,7.2,16,16s-7.2,16-16,16Z" style="fill: #fbbc04"/><path d="M131.3,364.7h-62.3c-8.8,0-16-7.2-16-16s7.2-16,16-16h62.3c8.8,0,16,7.2,16,16s-7.2,16-16,16Z" style="fill: #fbbc04"/></g></symbol>
+<symbol id="gcp-dns" viewBox="0 0 24 24" data-src="gcp-svc:cloud_dns/cloud_dns.svg"><g><g><g><polygon id="gcp-dns-Fill-1" points="13 18 11 18 11 8 13 8 13 18" style="fill:#4285f4"/><polygon id="gcp-dns-Fill-2" points="2 21 22 21 22 19 2 19 2 21" style="fill:#669df6"/><polygon id="gcp-dns-Fill-3" points="10 22 14 22 14 18 10 18 10 22" style="fill:#aecbfa"/></g></g><rect x="2" y="2" width="20" height="6" style="fill:#aecbfa"/><rect x="12" y="2" width="10" height="6" style="fill:#669df6"/><rect x="4" y="4" width="2" height="2" style="fill:#fff"/><rect x="2" y="10" width="20" height="6" style="fill:#aecbfa"/><rect x="12" y="10" width="10" height="6" style="fill:#669df6"/><rect x="4" y="12" width="2" height="2" style="fill:#fff"/></g></symbol>
+<symbol id="gcp-fw" viewBox="0 0 24 24" data-src="gcp-svc:cloud_firewall_rules/cloud_firewall_rules.svg"><g><g><rect x="1.98" y="2" width="8.89" height="2.22" style="fill:#4285f4"/><rect x="1.98" y="19.78" width="8.89" height="2.22" style="fill:#4285f4"/><rect x="1.98" y="10.89" width="8.89" height="2.22" style="fill:#4285f4"/><rect x="13.09" y="2" width="8.89" height="2.22" style="fill:#4285f4"/><rect x="13.09" y="19.78" width="8.89" height="2.22" style="fill:#4285f4"/><rect x="13.09" y="10.89" width="8.89" height="2.22" style="fill:#4285f4"/><rect x="7.53" y="6.44" width="8.89" height="2.22" style="fill:#4285f4"/><rect x="7.53" y="15.33" width="8.89" height="2.22" style="fill:#4285f4"/><rect x="1.98" y="6.44" width="3.33" height="2.22" style="fill:#4285f4"/><rect x="1.98" y="15.33" width="3.33" height="2.22" style="fill:#4285f4"/><rect x="18.65" y="6.44" width="3.33" height="2.22" style="fill:#4285f4"/><rect x="18.65" y="15.33" width="3.33" height="2.22" style="fill:#4285f4"/></g></g></symbol>
+<symbol id="gcp-gke" viewBox="0 0 512 512" data-src="gcp-core:GKE/SVG/GKE-512-color.svg"><g id="gcp-gke-bounding_box"><rect width="512" height="512" style="fill: none"/></g><g id="gcp-gke-art"><path d="M256,459c-2.7,0-5.4-.7-7.8-2l-166.2-93.5c-5-2.8-8.2-8.2-8.2-14v-187c0-5.8,3.1-11.1,8.2-13.9L248.2,55c4.9-2.7,10.8-2.7,15.7,0l166.2,93.5c5,2.8,8.2,8.2,8.2,13.9v187c0,5.8-3.1,11.1-8.2,14l-166.2,93.5c-2.4,1.4-5.1,2-7.8,2h0ZM105.8,340.1l150.2,84.5,150.2-84.5v-168.3l-150.2-84.5-150.2,84.5v168.3ZM422.2,349.5h0Z" style="fill: #34a853"/><path d="M89.8,178.5c-5.6,0-11-2.9-14-8.2-4.3-7.7-1.6-17.5,6.1-21.8L248.2,55c7.7-4.3,17.5-1.6,21.8,6.1,4.3,7.7,1.6,17.5-6.1,21.8l-166.2,93.5c-2.5,1.4-5.2,2.1-7.8,2.1h0Z" style="fill: #ea4335"/><path d="M422.2,178.5c-2.7,0-5.4-.7-7.8-2.1l-166.2-93.5c-7.7-4.3-10.4-14.1-6.1-21.8,4.3-7.7,14.1-10.4,21.8-6.1l166.2,93.5c7.7,4.3,10.4,14.1,6.1,21.8-2.9,5.2-8.4,8.2-14,8.2h0Z" style="fill: #ea4335"/><path d="M256,178.5c-8.8,0-16-7.2-16-16v-93.5c0-8.8,7.2-16,16-16s16,7.2,16,16v93.5c0,8.8-7.2,16-16,16Z" style="fill: #ea4335"/><path d="M81.7,363.3c-4.9-2.9-7.9-8.1-7.9-13.8v-187c0-6,3.3-11.2,8.2-13.9,2.3-1.3,23.8-13.4,23.8-13.4v187l59.3-33.3c7.7-4.3,17.5-1.6,21.8,6.1,4.3,7.7,1.6,17.5-6.1,21.8l-90.9,51.2s-5.6-3.1-8.1-4.5h0Z" style="fill: #fbbc04"/><path d="M422.2,367.9l-90.9-51.2c-7.7-4.3-10.4-14.1-6.1-21.8s14.1-10.4,21.8-6.1l59.3,33.3v-187s21.5,12.1,23.9,13.4c.8.5,1.6,1,2.3,1.6,3.6,2.9,5.8,7.4,5.8,12.4v187c0,5.7-3,10.9-7.9,13.8-2.5,1.5-8.1,4.5-8.1,4.5h0Z" style="fill: #4285f4"/><path d="M339.1,225.2c-2.7,0-5.4-.7-7.8-2.1l-75.3-42.3-75.3,42.3c-7.7,4.3-17.5,1.6-21.8-6.1-4.3-7.7-1.6-17.5,6.1-21.8l83.1-46.8c4.9-2.7,10.8-2.7,15.7,0l83.1,46.8c7.7,4.3,10.4,14.1,6.1,21.8-2.9,5.2-8.4,8.2-14,8.2h0Z" style="fill: #ea4335"/><path d="M256,365.5c-5.6,0-11-2.9-14-8.2-4.3-7.7-1.6-17.5,6.1-21.8l75-42.2v-84.1c0-8.8,7.2-16,16-16s16,7.2,16,16v93.5c0,5.8-3.1,11.1-8.2,14l-83.1,46.8c-2.5,1.4-5.2,2.1-7.8,2.1h0Z" style="fill: #4285f4"/><path d="M256,365.5c-2.7,0-5.4-.7-7.8-2l-83.1-46.8c-5-2.8-8.2-8.2-8.2-14v-93.5c0-8.8,7.2-16,16-16s16,7.2,16,16v84.1l51.1,28.8v-66.1c0-8.8,7.2-16,16-16s16,7.2,16,16v102.9s-3,1.6-7.9,4.5c-2.5,1.5-5.3,2.2-8.1,2.2h0Z" style="fill: #fbbc04"/><path d="M256,272c-5.6,0-11-2.9-14-8.2-4.3-7.7-1.6-17.5,6.1-21.8l91-51.2,7.9,4.4c2.1,1.1,4.2,2.8,6.1,6.1,4.3,7.7,1.6,17.5-6.1,21.8l-83.1,46.8c-2.5,1.4-5.2,2.1-7.8,2.1h0Z" style="fill: #4285f4"/><path d="M256,237.6l-75.3-42.3c-7.7-4.3-17.5-1.6-21.8,6.1-1.4,2.5-2.1,5.2-2.1,7.8v9.4l91.3,51.3c2.5,1.4,5.2,2.1,7.8,2.1h0v-34.4h0Z" style="fill: #ea4335"/></g></symbol>
+<symbol id="gcp-iam" viewBox="0 0 24 24" data-src="gcp-svc:identity_and_access_management/identity_and_access_management.svg"><g><g><path d="M12,2,3.79,5.42v5.63c0,5.06,3.5,9.8,8.21,11,4.71-1.15,8.21-5.89,8.21-10.95V5.42Zm0,3.79a2.63,2.63,0,1,1-1.86.77A2.63,2.63,0,0,1,12,5.79Zm4.11,11.15A8.64,8.64,0,0,1,12,19.87a8.64,8.64,0,0,1-4.11-2.93V14.69c0-1.67,2.74-2.52,4.11-2.52s4.11.85,4.11,2.52v2.25Z" style="fill:#669df6;fill-rule:evenodd"/><path d="M12,2V5.79a2.63,2.63,0,1,1,0,5.26v1.12c1.37,0,4.11.85,4.11,2.52v2.25A8.64,8.64,0,0,1,12,19.87V22c4.71-1.15,8.21-5.89,8.21-10.95V5.42Z" style="fill-rule:evenodd;fill:#4285f4"/></g></g></symbol>
+<symbol id="gcp-interconnect" viewBox="0 0 24 24" data-src="gcp-svc:cloud_interconnect/cloud_interconnect.svg"><g><g><polygon id="gcp-interconnect-Fill-3" points="2 13 6 13 6 11 2 11 2 13" style="fill:#4285f4;fill-rule:evenodd"/><polygon id="gcp-interconnect-Fill-6" points="15 17 5 17 5 7 15 7 15 17" style="fill-rule:evenodd;fill:#aecbfa"/><polygon id="gcp-interconnect-Fill-1" points="17.33 13 22 13 22 11 17.33 11 17.33 13" style="fill:#4285f4;fill-rule:evenodd"/><polygon points="8 3 8 5 17 5 17 19 8 19 8 21 19 21 19 19 19 5 19 3 8 3" style="fill-rule:evenodd;fill:#669df6"/><polygon id="gcp-interconnect-Fill-7" points="15 17 10 17 10 7 15 7 15 17" style="fill-rule:evenodd;fill:#669df6"/></g></g></symbol>
+<symbol id="gcp-kms" viewBox="0 0 24 24" data-src="gcp-svc:key_management_service/key_management_service.svg"><g><path d="M11.32,17.06H10v1.4h1.37v.63h1.43V12.18a3.47,3.47,0,0,0,2.67-3.34,3.42,3.42,0,1,0-4.1,3.36v2.12H9.26v1.4h2.06ZM12,2l8.21,3.42v5.63c0,5.06-3.5,9.8-8.21,11-4.71-1.15-8.21-5.89-8.21-10.95V5.42Zm0,5a1.88,1.88,0,0,1,.72,3.62A1.88,1.88,0,1,1,12,7Z" style="fill:#669df6;fill-rule:evenodd"/><path d="M12,19.09h.75V12.18a3.47,3.47,0,0,0,2.67-3.34A3.42,3.42,0,0,0,12,5.42V2l8.21,3.42v5.63c0,5.06-3.5,9.8-8.21,11V19.09ZM12,7a1.88,1.88,0,0,1,.72,3.62,1.09,1.09,0,0,1-.72.15Z" style="fill-rule:evenodd;fill:#4285f4"/></g></symbol>
+<symbol id="gcp-lb" viewBox="0 0 24 24" data-src="gcp-svc:cloud_load_balancing/cloud_load_balancing.svg"><g><g><rect width="24" height="24" style="fill:none"/><g><rect x="18" y="12" width="2" height="4" style="fill:#669df6"/><rect x="11" y="12" width="2" height="4" style="fill:#669df6"/><rect x="4" y="12" width="2" height="4" style="fill:#669df6"/><polygon id="gcp-lb-Fill-2" points="13 11 11 11 11 7 13 7 13 11" style="fill:#4285f4"/><rect x="4" y="11" width="16" height="2" style="fill:#669df6"/><rect x="6" y="2" width="12" height="5" style="fill:#aecbfa"/><rect x="12" y="2" width="6" height="5" style="fill:#669df6"/><rect x="16" y="16" width="6" height="6" style="fill:#aecbfa"/><rect x="2" y="16" width="6" height="6" style="fill:#aecbfa"/><rect x="5" y="16" width="3" height="6" style="fill:#669df6"/><rect x="9" y="16" width="6" height="6" style="fill:#aecbfa"/><rect x="12" y="16" width="3" height="6" style="fill:#669df6"/><rect x="19" y="16" width="3" height="6" style="fill:#669df6"/></g></g></g></symbol>
+<symbol id="gcp-logging" viewBox="0 0 24 24" data-src="gcp-svc:cloud_logging/cloud_logging.svg"><g><rect x="6" y="11" width="4" height="2" style="fill:#4285f4"/><rect x="4" y="18" width="6" height="2" style="fill:#4285f4"/><g><rect width="24" height="24" style="fill:none"/><g><polygon id="gcp-logging-Fill-3" points="4 18 6 18 6 6 4 6 4 18" style="fill:#4285f4"/><polygon id="gcp-logging-Fill-4" points="9 7 22 7 22 3 9 3 9 7" style="fill:#669df6"/><polygon id="gcp-logging-Fill-4-2" points="9 14 22 14 22 10 9 10 9 14" style="fill:#669df6"/><polygon id="gcp-logging-Fill-4-3" points="9 21 22 21 22 17 9 17 9 21" style="fill:#669df6"/><polygon id="gcp-logging-Fill-7" points="2 8 8 8 8 2 2 2 2 8" style="fill:#aecbfa"/></g></g></g></symbol>
+<symbol id="gcp-nat" viewBox="0 0 24 24" data-src="gcp-svc:cloud_nat/cloud_nat.svg"><g><path d="M15.3,11.17c0,.27,0,.54,0,.83s0,.56,0,.83h4.5V11.17Z" style="fill:#4285f4"/><path d="M9.86,5.89H7V7.56h3.93A10,10,0,0,0,9.86,5.89Z" style="fill:#4285f4"/><path d="M11,16.44H7.6v1.67H9.89A10.7,10.7,0,0,0,11,16.44Z" style="fill:#4285f4"/><path d="M12,12a7.45,7.45,0,0,0,0-.83H4.5v1.66H12A7.45,7.45,0,0,0,12,12Z" style="fill:#4285f4"/><path d="M3.67,12.48A.48.48,0,1,1,4.14,12,.48.48,0,0,1,3.67,12.48Zm0-2.15A1.67,1.67,0,1,0,5.33,12,1.67,1.67,0,0,0,3.67,10.33Z" style="fill:#669df6"/><path d="M6.17,17.75a.48.48,0,1,1,.47-.48A.47.47,0,0,1,6.17,17.75Zm0-2.14a1.67,1.67,0,1,0,1.66,1.66A1.67,1.67,0,0,0,6.17,15.61Z" style="fill:#669df6"/><path d="M6.17,7.2a.48.48,0,1,1,.47-.47A.47.47,0,0,1,6.17,7.2Zm0-2.14a1.67,1.67,0,1,0,0,3.33,1.67,1.67,0,0,0,0-3.33Z" style="fill:#669df6"/><polygon points="18.67 14.5 18.67 9.5 22 12 18.67 14.5" style="fill:#4285f4"/><path d="M9.5,22l-.86-1.5A10.73,10.73,0,0,0,12.83,12a10.89,10.89,0,0,0-4.2-8.5L9.5,2a12.53,12.53,0,0,1,5,10A12.46,12.46,0,0,1,9.5,22Z" style="fill:#4285f4"/></g></symbol>
+<symbol id="gcp-org" viewBox="0 0 24 24" data-src="gcp-svc:administration/administration.svg"><g><rect y="0" fill="none" width="24" height="24"/><g transform="translate(2.000000, 2.000000)"><path fill-rule="evenodd" fill="#85A4E6" d="M-0.5-0.5v21H10v-21H-0.5z M4,5.5H1.8V3.2H4V5.5L4,5.5z M4,9.2H1.8V7H4V9.2L4,9.2z     M4,13H1.8v-2.2H4V13L4,13z M4,16.8H1.8v-2.2H4V16.8L4,16.8z M7.8,5.5H5.5V3.2h2.2V5.5L7.8,5.5z M7.8,9.2H5.5V7h2.2V9.2L7.8,9.2z     M7.8,13H5.5v-2.2h2.2V13L7.8,13z M7.8,16.8H5.5v-2.2h2.2V16.8L7.8,16.8z"/><path fill-rule="evenodd" fill="#5C85DE" d="M4.8-0.5v21H10v-21H4.8z M7.8,5.5H5.5V3.2h2.2V5.5L7.8,5.5z M7.8,9.2H5.5V7h2.2V9.2    L7.8,9.2z M7.8,13H5.5v-2.2h2.2V13L7.8,13z M7.8,16.8H5.5v-2.2h2.2V16.8L7.8,16.8z"/><path fill-rule="evenodd" fill="#85A4E6" d="M10,8.5v12h10.5v-12H10z M14.5,13h-2.2v-2.2h2.2V13L14.5,13z M14.5,16.8h-2.2v-2.2    h2.2V16.8L14.5,16.8z M18.2,13H16v-2.2h2.2V13L18.2,13z M18.2,16.8H16v-2.2h2.2V16.8L18.2,16.8z"/><path fill-rule="evenodd" fill="#5C85DE" d="M15.2,8.5v12h5.2v-12H15.2z M18.2,13H16v-2.2h2.2V13L18.2,13z M18.2,16.8H16v-2.2h2.2    V16.8L18.2,16.8z"/><rect x="10" y="6.2" fill-rule="evenodd" fill="#85A4E6" width="10.5" height="2.2"/><rect x="10" y="8.5" fill-rule="evenodd" fill="#5C85DE" width="10.5" height="0.8"/><rect x="10" y="6.2" fill-rule="evenodd" fill="#3367D6" width="0.8" height="2.2"/><rect x="10" y="8.5" fill-rule="evenodd" fill="#3367D6" width="0.8" height="12"/></g></g></symbol>
+<symbol id="gcp-project" viewBox="0 0 24 24" data-src="gcp-svc:project/project.svg"><g><rect y="0" fill="none" width="24" height="24"/><polygon fill-rule="evenodd" fill="#85A4E6" points="0.8,5.9 3.7,0.8 9.5,0.8 12.4,5.9 9.5,10.9 3.7,10.9  "/><polygon fill-rule="evenodd" fill="#5C85DE" points="11.4,7.7 8.5,2.6 9.5,0.7 12.4,5.9  "/><polygon id="gcp-project-Shape-Copy_00000019646383529055310330000009913415011964925323_" fill-rule="evenodd" fill="#3367D6" points="   2.7,9.3 8.5,9.3 10.5,5.9 11.4,7.7 9.5,10.9 3.7,11  "/><polygon fill-rule="evenodd" fill="#85A4E6" points="11.2,11.9 14.2,6.8 20,6.8 22.9,11.9 20,16.9 14.2,16.9  "/><polygon id="gcp-project-Shape-Copy_00000133527958483064390410000012377415375428947900_" fill-rule="evenodd" fill="#5C85DE" points="   21.9,13.7 19,8.6 20,6.7 22.9,11.9  "/><polygon id="gcp-project-Shape-Copy_00000176019471624316745960000001248137580190207128_" fill-rule="evenodd" fill="#3367D6" points="   13.2,15.3 19,15.3 21,11.9 21.9,13.7 20,16.9 14.2,17  "/><polygon fill-rule="evenodd" fill="#85A4E6" points="0.8,17.9 3.7,12.8 9.5,12.8 12.4,17.9 9.5,22.9 3.7,22.9  "/><polygon id="gcp-project-Shape-Copy_00000096041779745201399360000017167964797373102485_" fill-rule="evenodd" fill="#5C85DE" points="   11.4,19.7 8.5,14.6 9.5,12.7 12.4,17.9  "/><polygon id="gcp-project-Shape-Copy_00000049204188488742950820000010444321201512143025_" fill-rule="evenodd" fill="#3367D6" points="   2.7,21.3 8.5,21.3 10.5,17.9 11.4,19.7 9.5,22.9 3.7,23  "/></g></symbol>
+<symbol id="gcp-psc" viewBox="0 0 24 24" data-src="gcp-svc:private_service_connect/private_service_connect.svg"><path d="M12,6.23h0L7.28,8.33v3.15A6.73,6.73,0,0,0,10,16.79a5.75,5.75,0,0,0,2,1h0Z" style="fill:#669df6"/><path d="M12,17.77a6.52,6.52,0,0,0,4.72-6.29V8.33L12,6.23Z" style="fill:#4285f4"/><path d="M17.08,11.62c0,.26,0,.51-.06.76H19.4v-.76Z" style="fill:#4285f4"/><path d="M6.92,11.62c0,.26,0,.51.06.76H4.6v-.76Z" style="fill:#4285f4"/><path d="M3.59,12.73a.73.73,0,0,1,0-1.46v-.6a1.33,1.33,0,1,0,0,2.66Z" style="fill:#aecbfa"/><path d="M14.22,14.27a.56.56,0,0,1-.56.55H10.34l-.1,0a.54.54,0,0,1-.45-.53V11.5a.55.55,0,0,1,.55-.55h.28v-.56a1.39,1.39,0,0,1,2.77,0V11h.27a.33.33,0,0,1,.15,0,.54.54,0,0,1,.38.42.29.29,0,0,1,0,.1ZM12,9.54h-.1a.85.85,0,0,0-.75.74s0,.07,0,.1V11h1.72v-.56a.85.85,0,0,0-.08-.35A.84.84,0,0,0,12,9.54Z" style="fill:#fff"/><path d="M12.25,11.58l-1.1,1.47h.63v1.11l1.07-1.49h-.6Z" style="fill:#4285f4"/><path d="M3.59,13.33A1.32,1.32,0,0,0,4.92,12v0a1.32,1.32,0,0,0-1.33-1.33v.6a.73.73,0,0,1,0,1.46Z" style="fill:#669df6"/><path d="M20.41,12.73a.73.73,0,0,1,0-1.46v-.6a1.33,1.33,0,0,0,0,2.66Z" style="fill:#aecbfa"/><path d="M20.41,13.33A1.32,1.32,0,0,0,21.75,12v0a1.33,1.33,0,0,0-1.34-1.33v.6a.73.73,0,1,1,0,1.46Z" style="fill:#669df6"/></symbol>
+<symbol id="gcp-router" viewBox="0 0 24 24" data-src="gcp-svc:cloud_router/cloud_router.svg"><g><g><g><g><path d="M19,14v3l-5-5,5-5v3h3v4ZM5,10H2v4H5v3l5-5L5,7Zm9,7V14H10v3H7l5,5,5-5ZM14,7v3H10V7H7l5-5,5,5Z" style="fill:#4285f4"/></g></g></g></g></symbol>
+<symbol id="gcp-run" viewBox="0 0 512 512" data-src="gcp-core:Cloud Run/SVG/CloudRun-512-color-rgb.svg"><g id="gcp-run-bounding_box"><rect width="512" height="512" style="fill: none"/></g><g id="gcp-run-art"><path d="M144.4,272c-6.4,0-12.4-3.8-14.9-10.1L55.4,75.9c-3.3-8.2.7-17.5,8.9-20.8,8.2-3.3,17.5.7,20.8,8.9l74.2,186c3.3,8.2-.7,17.5-8.9,20.8-1.9.8-3.9,1.1-5.9,1.1h-.1Z" style="fill: #fbbc04"/><g id="gcp-run-b"><path d="M256,272c-6.4,0-12.4-3.8-14.9-10.1l-74.1-186c-2.6-6.6-.6-14.1,5-18.5s13.4-4.5,19.2-.4l260.1,186c7.2,5.1,8.9,15.1,3.7,22.3s-15.1,8.9-22.3,3.7L216.9,114.7l54,135.3c3.3,8.2-.7,17.5-8.9,20.8-1.9.8-4,1.1-5.9,1.1h-.1Z" style="fill: #ea4335"/></g><path d="M127.2,256l-72,180c-3.3,8.2.7,17.5,8.9,20.8,3.1,1.2,4,1.1,5.9,1.1,6.3,0,12.4-3.8,14.9-10.1l74.4-186c.8-2,1.1-4,1.1-5.9h-33.2Z" style="fill: #34a853"/><path d="M414.5,256l-197.7,141.2,54.1-135.3c.8-2,1.1-4,1.1-5.9h-33.2l-72,180c-2.6,6.6-.6,14.1,5,18.5,2.9,2.3,6.4,3.4,9.9,3.4s6.5-1,9.3-3l260.4-186c4.4-3.1,6.7-8,6.7-13h-43.6Z" style="fill: #4285f4"/></g></symbol>
+<symbol id="gcp-scc" viewBox="0 0 512 512" data-src="gcp-core:Security Command Center/SVG/SecurityCommandCenter-512-color.svg"><g id="gcp-scc-bounding_box"><rect width="512" height="512" fill="none"/></g><g id="gcp-scc-art"><path d="M410.236,224.004l16,9.079,15.981-9.079.019-137.996c.001-8.549-3.327-16.586-9.371-22.631-5.383-5.385-12.348-8.607-19.846-9.249h-2.783l-8.308,15.927,8.308,15.947v138.002Z" fill="#4285f4"/><path d="M299.126,224.004c1.856,4.986,2.875,10.376,2.875,16s-1.019,11.014-2.875,16c-4.658,12.513-14.612,22.467-27.125,27.125l-11.65,15.957,11.65,17.269c30.237-6.305,54.046-30.113,60.351-60.351h77.804c-2.097,85.387-95.013,140.428-138.155,161.416l-16,19.613c18.351,1.964,26.131,2.31,40.845,3.749,16.822-8.754,37.762-21.045,58.291-36.803,25.06-19.237,45.065-40.153,59.46-62.167,18.324-28.021,27.615-57.879,27.615-88.74l.004-29.067h-109.865l-17.548-9.402-15.678,9.402h.001Z" fill="#34a853"/><path d="M272.001,163.653c30.237,6.305,54.046,30.113,60.351,60.351h77.865l.019-138.002h-138.235v77.651h0Z" fill="none"/><path d="M240.001,163.653v-77.651H101.789l-.02,138.002h77.882c6.305-30.237,30.113-54.046,60.351-60.351h0Z" fill="none"/><path d="M410.236,54.128h2.783c-.921-.079-1.848-.126-2.783-.126v.126Z" fill="none"/><path d="M272.001,283.129c-4.986,1.856-10.376,2.875-16,2.875-19.74,0-36.612-12.501-43.125-30l-17.538-10.381-15.688,10.381c6.305,30.237,30.113,54.046,60.351,60.351v101.043c2.475,2.78,7.315,8.909,10.12,13.589h21.88v-147.858Z" fill="#4285f4"/><path d="M410.236,54.002H101.789c-.926,0-1.841.048-2.747.126h311.194v-.126Z" fill="#ea4335"/><polygon points="410.236 224.004 410.236 86.002 410.217 224.004 410.236 224.004" fill="#ea4335"/><path d="M272.001,430.987c-14.771-5.881-26.887-10.879-32-13.589-43.185-21.008-136.084-76.047-138.18-161.394l-16.049-12.031-15.98,12.031c.589,30.784,10.447,60.509,29.324,88.402,15.137,22.364,36.079,43.546,62.246,62.956,41.62,30.873,82.778,47.216,88.456,49.396,1.687.724,3.703,1.239,6.024,1.239,1.959,0,4.137-.367,6.516-1.287,1.173-.454,4.572-1.795,9.642-4.012,6.147-2.688,14.756-6.667,24.845-11.918-8.598-3.374-17.087-6.706-24.845-9.795v.002Z" fill="#fbbc04"/><path d="M212.876,256.004c-1.856-4.986-2.875-10.376-2.875-16,0-25.365,20.635-46,46-46,19.74,0,36.612,12.501,43.125,30h33.225c-6.305-30.237-30.113-54.046-60.351-60.351v-77.651h138.235v-31.874H99.042c-16.361,1.399-29.251,15.154-29.253,31.87l-.024,167.071c0,.979.01,1.957.029,2.935h143.083,0ZM101.789,86.002h138.212v77.651c-30.237,6.305-54.046,30.113-60.351,60.351h-77.882l.02-138.002h0Z" fill="#ea4335"/></g></symbol>
+<symbol id="gcp-secret" viewBox="0 0 24 24" data-src="gcp-svc:secret_manager/secret_manager.svg"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(2.000000, 6.000000)" fill="#4285F4" fill-rule="nonzero"><path d="M20,9.41469125e-14 L20,11.8867925 L16.0377358,11.8867925 C15.9335312,11.8867925 15.8490566,11.8023179 15.8490566,11.6981132 L15.8490566,10.5660377 C15.8490566,10.4618331 15.9335312,10.3773585 16.0377358,10.3773585 L18.4900566,10.377 L18.4900566,1.509 L16.0377358,1.50943396 C15.9335312,1.50943396 15.8490566,1.42495939 15.8490566,1.32075472 L15.8490566,0.188679245 C15.8490566,0.0844745755 15.9335312,9.41105434e-14 16.0377358,9.41469125e-14 L20,9.41469125e-14 Z M4.309101,9.41469125e-14 C4.41330567,9.3877869e-14 4.49778024,0.0844745755 4.49778024,0.188679245 L4.49778024,1.32075472 C4.49778024,1.42495939 4.41330567,1.50943396 4.309101,1.50943396 L1.509,1.509 L1.509,10.377 L4.29245283,10.3773585 C4.3966575,10.3773585 4.48113208,10.4618331 4.48113208,10.5660377 L4.48113208,11.6981132 C4.48113208,11.8023179 4.3966575,11.8867925 4.29245283,11.8867925 L2.14050999e-13,11.8867925 L2.14050999e-13,9.41469125e-14 L4.309101,9.41469125e-14 Z M15.4271098,3.86792453 L15.4271098,5.3240566 L15.4879305,5.34852941 L16.8381494,4.87130966 L17.1179245,5.69114872 L15.7555414,6.15613208 L15.719049,6.25402331 L16.6556874,7.51437292 L15.9501676,8.02830189 L15.0378575,6.76795228 L14.9527085,6.76795228 L14.0403984,8.02830189 L13.3348786,7.51437292 L14.2593529,6.25402331 L14.2350246,6.15613208 L12.8726415,5.69114872 L13.1524166,4.87130966 L14.4904714,5.34852941 L14.5634562,5.3240566 L14.5634562,3.86792453 L15.4271098,3.86792453 Z M5.19597773,3.86792453 L5.19597773,5.30963945 L5.2567984,5.33386996 L6.60701735,4.86137515 L6.88679245,5.673097 L5.52440936,6.13347656 L5.48791696,6.23039857 L6.42455533,7.47826947 L5.71903552,7.98711003 L4.80672541,6.73923913 L4.72157647,6.73923913 L3.80926637,7.98711003 L3.10374655,7.47826947 L4.02822079,6.23039857 L4.00389252,6.13347656 L2.64150943,5.673097 L2.92128453,4.86137515 L4.25933935,5.33386996 L4.33232416,5.30963945 L4.33232416,3.86792453 L5.19597773,3.86792453 Z M10.2903173,3.86792453 L10.2903173,5.30963945 L10.351138,5.33386996 L11.701357,4.86137515 L11.9811321,5.673097 L10.618749,6.13347656 L10.5822566,6.23039857 L11.518895,7.47826947 L10.8133751,7.98711003 L9.90106504,6.73923913 L9.81591609,6.73923913 L8.90360599,7.98711003 L8.19808618,7.47826947 L9.12256042,6.23039857 L9.09823215,6.13347656 L7.73584906,5.673097 L8.01562416,4.86137515 L9.35367897,5.33386996 L9.42666378,5.30963945 L9.42666378,3.86792453 L10.2903173,3.86792453 Z"/></g></g></symbol>
+<symbol id="gcp-sql" viewBox="0 0 512 512" data-src="gcp-core:Cloud SQL/SVG/CloudSQL-512-color.svg"><g id="gcp-sql-bounding_box"><rect width="512" height="512" style="fill: none"/></g><g id="gcp-sql-art"><path d="M447.5,123.7l-186-68.7c-3.6-1.3-7.5-1.3-11.1,0l-40.7,15-145.2,53.5c-6.3,2.3-10.5,8.3-10.5,15s4.2,12.7,10.5,15l145.1,53.4s0,0,0,0l40.8,15c1.8.6,3.7,1,5.5,1s3.7-.3,5.5-1l185.9-68.2c6.3-2.3,10.5-8.3,10.5-15,0-6.7-4.2-12.7-10.5-15h0ZM256,189.9l-139.6-51.4,139.6-51.4,139.7,51.6-139.6,51.2Z" style="fill: #fbbc04"/><path d="M447.5,388.8l-185.9,68.2c-1.8.6-3.6,1-5.5,1s-3.7-.3-5.5-1l-40.8-15h0l-145.1-53.4c-8.3-3-12.5-12.2-9.5-20.5,3-8.3,12.2-12.5,20.5-9.5l180.4,66.4,180.4-66.2c8.3-3,17.5,1.2,20.5,9.5,3,8.3-1.2,17.5-9.5,20.5h0Z" style="fill: #34a853"/><path d="M447.5,310.4l-185.9,68.2c-1.8.6-3.6,1-5.5,1s-3.7-.3-5.5-1l-40.8-15h0l-145.1-53.4c-8.3-3-12.5-12.2-9.5-20.5,3-8.3,12.2-12.5,20.5-9.5l180.4,66.4,180.4-66.2c8.3-3,17.5,1.2,20.5,9.5,3,8.3-1.2,17.5-9.5,20.5h0Z" style="fill: #34a853"/><path d="M447.5,232.1l-185.9,68.2c-1.8.7-3.6,1-5.5,1s-3.7-.3-5.5-1l-40.8-15h0l-145.1-53.4c-8.3-3.1-12.5-12.2-9.5-20.5,3-8.3,12.2-12.5,20.5-9.5l180.4,66.4,180.4-66.2c8.3-3,17.5,1.2,20.5,9.5,3,8.3-1.2,17.5-9.5,20.5h0Z" style="fill: #34a853"/><path d="M458,138.7c0,6.7-4.2,12.7-10.5,15l-186,68.2c-1.8.7-3.6,1-5.5,1s-3.7-.3-5.5-1l-40.8-15h0s46.4-17,46.4-17l139.6-51.2-139.7-51.6-46.2-17.1,40.7-15c3.6-1.3,7.5-1.3,11.1,0l186,68.7c6.3,2.3,10.5,8.3,10.5,15h0Z" style="fill: #ea4335"/><path d="M447.5,388.8l-185.9,68.2c-1.8.6-3.6,1-5.5,1s-3.7-.3-5.5-1l-40.8-15,46.4-17,180.4-66.2c8.3-3,17.5,1.2,20.5,9.5,3,8.3-1.2,17.5-9.5,20.5h0Z" style="fill: #4285f4"/><path d="M447.5,310.4l-185.9,68.2c-1.8.6-3.6,1-5.5,1s-3.7-.3-5.5-1l-40.8-15h0l46.4-17,180.4-66.2c8.3-3,17.5,1.2,20.5,9.5,3,8.3-1.2,17.5-9.5,20.5Z" style="fill: #4285f4"/><path d="M447.5,232.1l-185.9,68.2c-1.8.7-3.6,1-5.5,1s-3.7-.3-5.5-1l-40.8-15h0l46.4-17,180.4-66.2c8.3-3,17.5,1.2,20.5,9.5,3,8.3-1.2,17.5-9.5,20.5h0Z" style="fill: #4285f4"/><path d="M302.4,206.9l-186-68.5-51.8-15c-6.3,2.3-10.5,8.3-10.5,15s4.2,12.7,10.5,15l145.1,53.4s0,0,0,0l40.8,15c1.8.6,3.7,1,5.5,1s3.7-.3,5.5-1l40.9-15h0Z" style="fill: #fbbc04"/></g></symbol>
+<symbol id="gcp-storage" viewBox="0 0 512 512" data-src="gcp-core:Cloud Storage/SVG/Cloud_Storage-512-color.svg"><g id="gcp-storage-bounding_box"><rect width="512" height="512" style="fill: none"/></g><g id="gcp-storage-art"><path d="M442,277.9H70c-8.8,0-16,7.2-16,16v148.1c0,8.8,7.2,16,16,16h107.2c1.5.5,3.1.7,4.8.7s3.3-.3,4.8-.7h255.2c8.8,0,16-7.2,16-16v-148.1c0-8.8-7.2-16-16-16ZM86,309.9h80v116.1h-80v-116.1ZM426,425.9h-228v-116.1h228v116.1Z" style="fill: #34a853"/><path d="M442,54H70c-8.8,0-16,7.2-16,16v148.8c0,8.8,7.2,16,16,16h372c8.8,0,16-7.2,16-16V70c0-8.8-7.2-16-16-16ZM86,86h80v116.8h-80v-116.8ZM426,202.8h-228v-116.8h228v116.8Z" style="fill: #fbbc04"/><path d="M442,234.8h-16V86H54v-16c0-8.8,7.2-16,16-16h372c8.8,0,16,7.2,16,16v148.8c0,8.8-7.2,16-16,16Z" style="fill: #ea4335"/><path d="M442,457.9h-16v-148.1H54v-16c0-8.8,7.2-16,16-16h372c8.8,0,16,7.2,16,16v148.1c0,8.8-7.2,16-16,16Z" style="fill: #4285f4"/><circle cx="349" cy="144.4" r="37" style="fill: #ea4335"/><circle cx="349" cy="367.9" r="37" style="fill: #4285f4"/></g></symbol>
+<symbol id="gcp-vpc" viewBox="0 0 24 24" data-src="gcp-svc:virtual_private_cloud/virtual_private_cloud.svg"><g><rect x="16" y="2" width="6" height="6" style="fill:#aecbfa"/><rect x="19" y="2" width="3" height="6" style="fill:#669df6"/><rect x="16" y="16" width="6" height="6" style="fill:#aecbfa"/><rect x="19" y="16" width="3" height="6" style="fill:#669df6"/><rect x="2" y="2" width="6" height="6" style="fill:#aecbfa"/><rect x="5" y="2" width="3" height="6" style="fill:#669df6"/><rect x="2" y="16" width="6" height="6" style="fill:#aecbfa"/><rect x="5" y="16" width="3" height="6" style="fill:#669df6"/><rect x="8" y="4" width="8" height="2" style="fill:#669df6"/><rect x="8" y="18" width="8" height="2" style="fill:#669df6"/><rect x="18" y="8" width="2" height="8" style="fill:#669df6"/><rect x="4" y="8" width="2" height="8" style="fill:#669df6"/><rect x="4" y="8" width="2" height="2" style="fill:#4285f4"/><rect x="18" y="8" width="2" height="2" style="fill:#4285f4"/><rect x="8" y="4" width="2" height="2" style="fill:#4285f4"/><rect x="8" y="18" width="2" height="2" style="fill:#4285f4"/></g></symbol>
+<symbol id="gcp-vpcsc" viewBox="0 0 24 24" data-src="gcp-svc:access_context_manager/access_context_manager.svg"><g><polygon points="12 19.27 4.72 12 12 4.72 15.64 8.36 17 7 12 2 2 12 12 22 17 17 15.64 15.64 12 19.27" style="fill:#aecbfa;fill-rule:evenodd"/><polygon points="18.36 8.36 22 12 18.36 15.64 18.36 8.36" style="fill-rule:evenodd;fill:#4285f4"/><polygon points="12 8.36 15.64 12 12 15.64 12 8.36" style="fill-rule:evenodd;fill:#669df6"/></g></symbol>
+<symbol id="gcp-vpn" viewBox="0 0 24 24" data-src="gcp-svc:cloud_vpn/cloud_vpn.svg"><g><g><rect x="14.73" y="11.28" width="4.18" height="1.38" style="fill:#669df6"/><rect x="17.95" y="6.12" width="1.38" height="11.71" style="fill:#669df6"/><rect x="16.3" y="17.32" width="4.68" height="4.68" rx="0.28" style="fill:#4285f4"/><rect x="16.3" y="2" width="4.68" height="4.68" rx="0.28" style="fill:#4285f4"/><rect x="6.98" y="11.28" width="4.28" height="1.38" style="fill:#669df6"/><rect x="3.03" y="9.63" width="4.68" height="4.68" rx="0.28" style="fill:#4285f4"/><path d="M13,14.17a2.2,2.2,0,1,1,2.2-2.2A2.19,2.19,0,0,1,13,14.17Zm0-3.57A1.38,1.38,0,1,0,14.33,12,1.37,1.37,0,0,0,13,10.6Z" style="fill:#4285f4"/></g></g></symbol>
+<symbol id="gcp-wif" viewBox="0 0 24 24" data-src="gcp-svc:workload_identity_pool/workload_identity_pool.svg"><rect x="3" y="6" width="18" height="12" rx="1" fill="none" stroke="#4285f4" stroke-miterlimit="10" stroke-width="2"/><line x1="14.002" y1="10.471" x2="18.002" y2="10.471" fill="none" stroke="#669df6" stroke-miterlimit="10"/><line x1="14.002" y1="13.512" x2="18.002" y2="13.512" fill="none" stroke="#669df6" stroke-miterlimit="10"/><rect x="6.492" y="9.49" width="5.007" height="5.007" fill="none" stroke="#aecbfa" stroke-miterlimit="10"/><rect x="8.003" y="11.009" width="2.014" height="1.991" fill="#4285f4"/></symbol>
+<symbol id="ms-account-tree" viewBox="0 -960 960 960" data-src="ms:account_tree:outlined"><g fill="currentColor"><path d="M600-120v-120H440v-400h-80v120H80v-320h280v120h240v-120h280v320H600v-120h-80v320h80v-120h280v320H600ZM160-760v160-160Zm520 400v160-160Zm0-400v160-160Zm0 160h120v-160H680v160Zm0 400h120v-160H680v160ZM160-600h120v-160H160v160Z"/></g></symbol>
+<symbol id="ms-check" viewBox="0 -960 960 960" data-src="ms:check_circle:outlined"><g fill="currentColor"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></g></symbol>
+<symbol id="ms-code" viewBox="0 -960 960 960" data-src="ms:code:outlined"><g fill="currentColor"><path d="M320-240 80-480l240-240 57 57-184 184 183 183-56 56Zm320 0-57-57 184-184-183-183 56-56 240 240-240 240Z"/></g></symbol>
+<symbol id="ms-dark" viewBox="0 -960 960 960" data-src="ms:dark_mode:outlined"><g fill="currentColor"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"/></g></symbol>
+<symbol id="ms-domain" viewBox="0 -960 960 960" data-src="ms:domain:outlined"><g fill="currentColor"><path d="M80-120v-720h400v160h400v560H80Zm80-80h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm160 480h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm160 480h320v-400H480v80h80v80h-80v80h80v80h-80v80Zm160-240v-80h80v80h-80Zm0 160v-80h80v80h-80Z"/></g></symbol>
+<symbol id="ms-eco" viewBox="0 -960 960 960" data-src="ms:eco:outlined"><g fill="currentColor"><path d="M216-176q-45-45-70.5-104T120-402q0-63 24-124.5T222-642q35-35 86.5-60t122-39.5Q501-756 591.5-759t202.5 7q8 106 5 195t-16.5 160.5q-13.5 71.5-38 125T684-182q-53 53-112.5 77.5T450-80q-65 0-127-25.5T216-176Zm112-16q29 17 59.5 24.5T450-160q46 0 91-18.5t86-59.5q18-18 36.5-50.5t32-85Q709-426 716-500.5t2-177.5q-49-2-110.5-1.5T485-670q-61 9-116 29t-90 55q-45 45-62 89t-17 85q0 59 22.5 103.5T262-246q42-80 111-153.5T534-520q-72 63-125.5 142.5T328-192Zm0 0Zm0 0Z"/></g></symbol>
+<symbol id="ms-fullscreen" viewBox="0 -960 960 960" data-src="ms:fullscreen:outlined"><g fill="currentColor"><path d="M120-120v-200h80v120h120v80H120Zm520 0v-80h120v-120h80v200H640ZM120-640v-200h200v80H200v120h-80Zm640 0v-120H640v-80h200v200h-80Z"/></g></symbol>
+<symbol id="ms-fullscreen-exit" viewBox="0 -960 960 960" data-src="ms:fullscreen_exit:outlined"><g fill="currentColor"><path d="M240-120v-120H120v-80h200v200h-80Zm400 0v-200h200v80H720v120h-80ZM120-640v-80h120v-120h80v200H120Zm520 0v-200h80v120h120v80H640Z"/></g></symbol>
+<symbol id="ms-layers" viewBox="0 -960 960 960" data-src="ms:layers:outlined"><g fill="currentColor"><path d="M480-118 120-398l66-50 294 228 294-228 66 50-360 280Zm0-202L120-600l360-280 360 280-360 280Zm0-280Zm0 178 230-178-230-178-230 178 230 178Z"/></g></symbol>
+<symbol id="ms-light" viewBox="0 -960 960 960" data-src="ms:light_mode:outlined"><g fill="currentColor"><path d="M565-395q35-35 35-85t-35-85q-35-35-85-35t-85 35q-35 35-35 85t35 85q35 35 85 35t85-35Zm-226.5 56.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/></g></symbol>
+<symbol id="ms-menu" viewBox="0 -960 960 960" data-src="ms:menu:outlined"><g fill="currentColor"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></g></symbol>
+<symbol id="ms-next" viewBox="0 -960 960 960" data-src="ms:chevron_right:outlined"><g fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></g></symbol>
+<symbol id="ms-policy" viewBox="0 -960 960 960" data-src="ms:policy:outlined"><g fill="currentColor"><path d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 85-29 163.5T688-214L560-342q-18 11-38.5 16.5T480-320q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 22-5.5 42.5T618-398l60 60q20-41 31-86t11-92v-189l-240-90-240 90v189q0 121 68 220t172 132q26-8 49.5-20.5T576-214l56 56q-33 27-71.5 47T480-80Zm56.5-343.5Q560-447 560-480t-23.5-56.5Q513-560 480-560t-56.5 23.5Q400-513 400-480t23.5 56.5Q447-400 480-400t56.5-23.5ZM488-477Z"/></g></symbol>
+<symbol id="ms-prev" viewBox="0 -960 960 960" data-src="ms:chevron_left:outlined"><g fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></g></symbol>
+<symbol id="ms-shield" viewBox="0 -960 960 960" data-src="ms:verified_user:outlined"><g fill="currentColor"><path d="m438-338 226-226-57-57-169 169-84-84-57 57 141 141Zm42 258q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q104-33 172-132t68-220v-189l-240-90-240 90v189q0 121 68 220t172 132Zm0-316Z"/></g></symbol>
+<symbol id="ms-speed" viewBox="0 -960 960 960" data-src="ms:speed:outlined"><g fill="currentColor"><path d="M480-316.5q38-.5 56-27.5l224-336-336 224q-27 18-28.5 55t22.5 61q24 24 62 23.5Zm0-483.5q59 0 113.5 16.5T696-734l-76 48q-33-17-68.5-25.5T480-720q-133 0-226.5 93.5T160-400q0 42 11.5 83t32.5 77h552q23-38 33.5-79t10.5-85q0-36-8.5-70T766-540l48-76q30 47 47.5 100T880-406q1 57-13 109t-41 99q-11 18-30 28t-40 10H204q-21 0-40-10t-30-28q-26-45-40-95.5T80-400q0-83 31.5-155.5t86-127Q252-737 325-768.5T480-800Zm7 313Z"/></g></symbol>
+<symbol id="ph" viewBox="0 0 24 24" data-src="placeholder: official icon unavailable"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-dasharray="3 2.5"/><path d="M8 12h8" stroke="currentColor"/></symbol>
+</defs></svg>
+<!-- ICON-SPRITE:END -->
+<script>
+/* Deck engine: 16:9 stage scaling, chapters, slide menu, keyboard/touch, hash deep links,
+   full screen, Cloud Daylight/Night theme toggle, print, reduced motion, [data-player].
+   window.deck exposes a small API for QA scripts. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const stage = $("#stage");
+  const slides = Array.from(document.querySelectorAll(".stage > .slide"));
+  const prevBtn = $("#prev"), nextBtn = $("#next"), counter = $("#counter"), chapterTag = $("#chapterTag");
+  const progress = $("#progress"), menu = $("#menu"), menuGrid = $("#menuGrid"), menuBtn = $("#menuBtn");
+  const themeBtn = $("#themeBtn"), fsBtn = $("#fsBtn"), live = $("#live"), toast = $("#toast");
+  const narrow = window.matchMedia("(max-width: 860px)");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const themeKey = "deck-theme:" + location.pathname;
+  const pad = (n) => String(n).padStart(2, "0");
+  const pageMode = document.documentElement.getAttribute("data-mode") === "page";
+  let cur = 0, toastTimer = null;
+
+  function showToast(msg) {
+    toast.textContent = msg; toast.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+
+  slides.forEach((s, i) => {
+    if (!s.id) s.id = "s" + (i + 1);
+    const c = document.createElement("div");
+    c.className = "corner"; c.setAttribute("aria-hidden", "true");
+    c.textContent = pad(i + 1) + " / " + pad(slides.length);
+    s.appendChild(c);
+    s.setAttribute("role", "group");
+    s.setAttribute("aria-roledescription", "slide");
+    s.setAttribute("aria-label", (i + 1) + " of " + slides.length + ": " + (s.dataset.title || ""));
+  });
+
+  const chapters = [];
+  slides.forEach((s, i) => {
+    const name = s.dataset.chapter || "";
+    let ch = chapters[chapters.length - 1];
+    if (!ch || ch.name !== name) { ch = { name, start: i, items: [] }; chapters.push(ch); }
+    ch.items.push(i);
+  });
+  chapters.forEach((ch, ci) => {
+    const b = document.createElement("button");
+    b.className = "seg"; b.type = "button"; b.title = ch.name;
+    b.style.setProperty("--n", ch.items.length);
+    const bar = document.createElement("div"); bar.className = "bar"; bar.appendChild(document.createElement("i"));
+    const lbl = document.createElement("span"); lbl.textContent = ch.name;
+    b.append(bar, lbl);
+    b.addEventListener("click", () => go(ch.start));
+    progress.appendChild(b); ch.el = b;
+    const col = document.createElement("div");
+    const h = document.createElement("h3"); h.textContent = pad(ci + 1) + " · " + ch.name;
+    const ol = document.createElement("ol");
+    ch.items.forEach((i) => {
+      const li = document.createElement("li"), it = document.createElement("button"), n = document.createElement("span");
+      it.className = "item"; it.type = "button"; it.dataset.idx = i;
+      n.textContent = pad(i + 1);
+      it.append(n, document.createTextNode(slides[i].dataset.title || "Slide " + (i + 1)));
+      it.addEventListener("click", () => { go(i); toggleMenu(false); });
+      li.appendChild(it); ol.appendChild(li);
+    });
+    col.append(h, ol); menuGrid.appendChild(col);
+  });
+
+  function setSvgAnim(slide, run) {
+    slide.querySelectorAll("svg").forEach((svg) => {
+      if (typeof svg.pauseAnimations !== "function") return;
+      try { (run && !reduce.matches) ? svg.unpauseAnimations() : svg.pauseAnimations(); } catch (e) { /* not an outer svg */ }
+    });
+  }
+
+  function go(n, fromHash) {
+    n = Math.max(0, Math.min(slides.length - 1, n | 0));
+    menuGrid.querySelectorAll(".item").forEach((it) => {
+      const current = +it.dataset.idx === n;
+      it.classList.toggle("cur", current);
+      if (current) it.setAttribute("aria-current", "step"); else it.removeAttribute("aria-current");
+    });
+    if (pageMode) {
+      cur = n;
+      if (!fromHash || location.hash) slides[n].scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "start" });
+      if (!fromHash) history.replaceState(null, "", "#" + slides[n].id);
+      return;
+    }
+    slides.forEach((s, i) => {
+      const on = i === n;
+      s.classList.toggle("active", on);
+      s.classList.toggle("back", i < n);
+      s.setAttribute("aria-hidden", on ? "false" : "true");
+      if (on) s.removeAttribute("inert"); else s.setAttribute("inert", "");
+      setSvgAnim(s, on);
+    });
+    cur = n;
+    const s = slides[n];
+    counter.innerHTML = "<b>" + pad(n + 1) + "</b> / " + pad(slides.length);
+    prevBtn.disabled = n === 0;
+    nextBtn.disabled = n === slides.length - 1;
+    chapterTag.textContent = s.dataset.chapter || "";
+    chapters.forEach((ch) => {
+      const first = ch.start, last = ch.start + ch.items.length - 1, inCh = n >= first && n <= last;
+      const p = n > last ? 1 : n < first ? 0 : (n - first + 1) / ch.items.length;
+      ch.el.style.setProperty("--p", p.toFixed(3));
+      ch.el.classList.toggle("on", inCh);
+      if (inCh) ch.el.setAttribute("aria-current", "step"); else ch.el.removeAttribute("aria-current");
+    });
+    if (!fromHash && location.hash !== "#" + s.id) history.replaceState(null, "", "#" + s.id);
+    live.textContent = "Slide " + (n + 1) + " of " + slides.length + ": " + (s.dataset.title || "");
+    if (narrow.matches) window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent("deck:slide", { detail: { index: n, id: s.id } }));
+  }
+
+  function fit() {
+    if (narrow.matches || pageMode) { stage.style.removeProperty("--s"); return; }
+    const vp = stage.parentElement.getBoundingClientRect();
+    const s = Math.min((vp.width - 40) / 1440, (vp.height - 28) / 810);
+    stage.style.setProperty("--s", Math.max(0.2, s).toFixed(4));
+  }
+
+  function toggleMenu(force) {
+    const open = typeof force === "boolean" ? force : !menu.classList.contains("open");
+    menu.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) (menuGrid.querySelector(".item.cur") || menuGrid.querySelector(".item")).focus();
+    else menuBtn.focus();
+  }
+
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function syncFs() {
+    const on = !!fsEl();
+    document.documentElement.classList.toggle("is-fs", on);
+    fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen");
+    fsBtn.querySelector(".fs-label").textContent = on ? "Exit full screen" : "Full screen";
+    setTimeout(fit, 60);
+  }
+  function toggleFs() {
+    const root = document.documentElement;
+    try {
+      if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!req) { showToast("Full screen isn't available here. Press F11 in your browser."); return; }
+      const p = req.call(root);
+      if (p && p.catch) p.catch(() => showToast("Full screen was blocked. Press F11 in your browser."));
+    } catch (e) { showToast("Full screen was blocked. Press F11 in your browser."); }
+  }
+
+  function syncThemeBtn() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+    const lbl = dark ? "Switch to light theme" : "Switch to dark theme";
+    themeBtn.setAttribute("aria-label", lbl);
+    themeBtn.title = lbl;
+  }
+  themeBtn.addEventListener("click", () => {
+    const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem(themeKey, t); } catch (e) { /* storage blocked: theme still switches for this view */ }
+    syncThemeBtn();
+  });
+
+  prevBtn.addEventListener("click", () => go(cur - 1));
+  nextBtn.addEventListener("click", () => go(cur + 1));
+  menuBtn.addEventListener("click", () => toggleMenu());
+  fsBtn.addEventListener("click", toggleFs);
+  document.addEventListener("fullscreenchange", syncFs);
+  document.addEventListener("webkitfullscreenchange", syncFs);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target, tag = (t.tagName || "").toLowerCase();
+    if (e.key === "Escape" && menu.classList.contains("open")) { toggleMenu(false); return; }
+    if (menu.classList.contains("open")) return;
+    if (tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable) return;
+    if (pageMode) { if (e.key === "m" || e.key === "M") toggleMenu(); return; }
+    if (["ArrowRight", "PageDown", " ", "Spacebar"].includes(e.key)) {
+      if (tag === "button" && e.key === " ") return;
+      e.preventDefault(); go(cur + 1);
+    } else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Home") { e.preventDefault(); go(0); }
+    else if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
+    else if (e.key === "m" || e.key === "M") toggleMenu();
+    else if (e.key === "f" || e.key === "F") toggleFs();
+  });
+
+  let tx = null;
+  stage.addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (tx === null || pageMode) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  }, { passive: true });
+
+  function fromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const i = slides.findIndex((s) => s.id === id);
+    return i >= 0 ? i : 0;
+  }
+  window.addEventListener("hashchange", () => go(fromHash(), true));
+  window.addEventListener("resize", fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage.parentElement);
+  if (reduce.addEventListener) reduce.addEventListener("change", () => setSvgAnim(slides[cur], true));
+  if (narrow.addEventListener) narrow.addEventListener("change", fit);
+  window.addEventListener("beforeprint", () => slides.forEach((s) => s.removeAttribute("inert")));
+  window.addEventListener("afterprint", () => go(cur, true));
+
+  if (pageMode && window.IntersectionObserver) {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      en.target.classList.toggle("active", en.isIntersecting);
+      setSvgAnim(en.target, en.isIntersecting);
+      if (en.isIntersecting && en.intersectionRatio >= 0.3) chapterTag.textContent = en.target.dataset.chapter || "";
+    }), { threshold: [0, 0.3] });
+    slides.forEach((s) => io.observe(s));
+  } else if (pageMode) {
+    slides.forEach((s) => s.classList.add("active"));
+  }
+
+  /* Animated workflow player: Play/Pause, Replay, synced caption; complete static view by default. */
+  document.querySelectorAll("[data-player]").forEach((pl) => {
+    const steps = Array.from(pl.querySelectorAll("[data-step]")).sort((a, b) => (+a.dataset.step) - (+b.dataset.step));
+    const toggle = pl.querySelector('[data-act="toggle"]'), replay = pl.querySelector('[data-act="replay"]');
+    const cap = pl.querySelector(".player-cap"), dots = pl.querySelector(".player-dots");
+    const ms = +pl.dataset.interval || 1800;
+    let k = steps.length, timer = null;
+    if (dots) steps.forEach(() => dots.appendChild(document.createElement("i")));
+    const render = () => {
+      const stepping = timer !== null || k < steps.length;
+      pl.classList.toggle("stepping", stepping);
+      steps.forEach((s, i) => { s.classList.toggle("on", i < k); s.classList.toggle("cur", stepping && i === k - 1); });
+      if (dots) Array.from(dots.children).forEach((d, i) => d.classList.toggle("on", i < k));
+      cap.textContent = stepping ? (k ? (pad(k) + " · " + (steps[k - 1].dataset.cap || "")) : "") : (pl.dataset.done || "Complete flow. Press Play to walk through it step by step.");
+      toggle.querySelector("span").textContent = timer ? "Pause" : "Play";
+      toggle.setAttribute("aria-pressed", timer ? "true" : "false");
+    };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const tick = () => { k += 1; if (k >= steps.length) { k = steps.length; stop(); } render(); };
+    const play = () => { stop(); if (k >= steps.length) k = 0; timer = setInterval(tick, ms); tick(); };
+    toggle.addEventListener("click", () => { if (timer) { stop(); render(); } else play(); });
+    if (replay) replay.addEventListener("click", () => { k = 0; play(); });
+    document.addEventListener("deck:slide", () => { if (!pl.closest(".slide.active")) { stop(); k = steps.length; render(); } });
+    render();
+  });
+
+  window.deck = {
+    go: (i) => go(i), next: () => go(cur + 1), prev: () => go(cur - 1),
+    index: () => cur, count: () => slides.length, ids: () => slides.map((s) => s.id),
+    mode: () => (pageMode ? "page" : "deck")
+  };
+
+  syncThemeBtn();
+  fit();
+  go(fromHash(), true);
+})();
+</script>
+</body>
+</html>

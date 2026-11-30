@@ -1,0 +1,28 @@
+{
+  "name": "gcp-html-storytelling",
+  "version": "1.1.0",
+  "description": "Offline single-file HTML presentations and resource-level Google Cloud architecture stories for Gemini Enterprise Agent Platform and DeepMind models, with Cloud Daylight/Night styling, official 2025 Google Cloud, Google Antigravity press, and Material Symbols icons, Well-Architected Framework guidance, and automated QA gates.",
+  "author": {
+    "name": "Ve Sharma"
+  },
+  "homepage": "https://github.com/VeVarunSharma/google-cloud-html-storytelling",
+  "repository": "https://github.com/VeVarunSharma/google-cloud-html-storytelling",
+  "license": "MIT",
+  "keywords": [
+    "presentation",
+    "slides",
+    "html",
+    "google-cloud",
+    "gcp",
+    "gemini",
+    "antigravity",
+    "architecture-diagrams",
+    "official-icons",
+    "well-architected",
+    "design-system",
+    "storytelling"
+  ],
+  "skills": [
+    "./skills/"
+  ]
+}

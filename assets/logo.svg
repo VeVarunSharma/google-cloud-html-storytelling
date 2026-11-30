@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="HTML Storytelling for Google Cloud emblem">
+  <defs>
+    <linearGradient id="bg" x1="24" y1="24" x2="232" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1a73e8"/>
+      <stop offset="100%" stop-color="#174ea6"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="56" y1="74" x2="200" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4285f4"/>
+      <stop offset="34%" stop-color="#ea4335"/>
+      <stop offset="68%" stop-color="#fbbc04"/>
+      <stop offset="100%" stop-color="#34a853"/>
+    </linearGradient>
+  </defs>
+  <!-- 1:1 square icon with ~10% transparent outer padding, legible on light and dark themes -->
+  <rect x="26" y="26" width="204" height="204" rx="44" fill="url(#bg)"/>
+  <!-- Stacked slide card -->
+  <rect x="52" y="66" width="152" height="106" rx="14" fill="#ffffff"/>
+  <!-- 4-color Cloud Spectrum rule -->
+  <rect x="52" y="66" width="152" height="10" rx="5" fill="url(#bar)"/>
+  <rect x="52" y="72" width="152" height="4" fill="url(#bar)"/>
+  <!-- Stylized architecture nodes and connector flow inside slide -->
+  <rect x="68" y="92" width="44" height="28" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="3"/>
+  <rect x="144" y="92" width="44" height="28" rx="6" fill="#ceead6" stroke="#188038" stroke-width="3"/>
+  <rect x="106" y="132" width="44" height="26" rx="6" fill="#feefc3" stroke="#e37400" stroke-width="3"/>
+  <path d="M112 106 H144 M90 120 V145 H106 M166 120 V145 H150" fill="none" stroke="#5f6368" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="106" r="5" fill="#1a73e8"/>
+  <!-- Presentation base bar -->
+  <rect x="86" y="186" width="84" height="10" rx="5" fill="#d2e3fc"/>
+</svg>

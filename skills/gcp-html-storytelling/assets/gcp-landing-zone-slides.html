@@ -1,0 +1,523 @@
+<!-- ============ 01 · COVER (pattern: title + custom Layer Stack art) ============ -->
+<section class="slide title" id="lz-cover" data-chapter="Overview" data-title="Enterprise Landing Zone on Google Cloud">
+  <div class="title-grid">
+    <div class="title-copy">
+      <div class="eyebrow rv" style="--i:0">Enterprise Foundations · Security Blueprint</div>
+      <h1 class="rv" style="--i:1">Enterprise <b>Landing Zone</b> on Google Cloud</h1>
+      <p class="lede rv" style="--i:2">A declarative foundation of resource hierarchy, Shared VPC networking, hybrid connectivity, and VPC Service Controls aligned to the Google Cloud Security Foundations Blueprint.</p>
+      <div class="title-meta rv" style="--i:3">
+        <div><b>Platform &amp; Security</b><span>Target audience</span></div>
+        <div><b>November 2026</b><span>Sources verified</span></div>
+        <div><b>Well-Architected</b><span>Six-pillar baseline</span></div>
+      </div>
+    </div>
+    <div class="title-art" aria-hidden="true">
+      <svg viewBox="0 0 720 810" class="dia" aria-hidden="true">
+        <defs>
+          <radialGradient id="lzc-glow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--gcp);stop-opacity:.18"/><stop offset="1" style="stop-color:var(--gcp);stop-opacity:0"/></radialGradient>
+          <pattern id="lzc-grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" style="stroke:var(--gcp);stroke-opacity:.09"/></pattern>
+          <marker id="lzc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+        </defs>
+        <rect width="720" height="810" fill="url(#lzc-grid)"/>
+        <circle cx="360" cy="405" r="280" fill="url(#lzc-glow)"/>
+
+        <!-- Layer 3 (Top): VPC-SC, SCC & Workloads -->
+        <g class="g-rv" style="--i:2">
+          <rect x="104" y="114" width="512" height="162" rx="18" class="box hl"/>
+          <text x="130" y="144" class="t2">LAYER 3 · WORKLOADS, VPC-SC &amp; CLOUD SCC</text>
+          <g transform="translate(128 164)"><rect width="108" height="88" rx="12" class="box"/><use href="#gcp-vpcsc" x="36" y="14" width="36" height="36"/><text x="54" y="72" class="c b" style="font-size:12px">VPC-SC</text></g>
+          <g transform="translate(246 164)"><rect width="108" height="88" rx="12" class="box"/><use href="#gcp-scc" x="36" y="14" width="36" height="36"/><text x="54" y="72" class="c b" style="font-size:12px">Cloud SCC</text></g>
+          <g transform="translate(364 164)"><rect width="108" height="88" rx="12" class="box"/><use href="#gcp-gke" x="36" y="14" width="36" height="36"/><text x="54" y="72" class="c b" style="font-size:12px">GKE / Run</text></g>
+          <g transform="translate(482 164)"><rect width="108" height="88" rx="12" class="box"/><use href="#gcp-bigquery" x="36" y="14" width="36" height="36"/><text x="54" y="72" class="c b" style="font-size:12px">BigQuery</text></g>
+        </g>
+
+        <!-- Layer 2 (Middle): Shared VPC, PSC & Interconnect -->
+        <g class="g-rv" style="--i:1">
+          <rect x="80" y="324" width="560" height="162" rx="18" class="box gcp"/>
+          <text x="106" y="354" class="t2">LAYER 2 · SHARED VPC, PSC &amp; HYBRID CONNECTIVITY</text>
+          <g transform="translate(106 374)"><rect width="118" height="88" rx="12" class="box"/><use href="#gcp-vpc" x="41" y="14" width="36" height="36"/><text x="59" y="72" class="c b" style="font-size:12px">Shared VPC</text></g>
+          <g transform="translate(236 374)"><rect width="118" height="88" rx="12" class="box"/><use href="#gcp-psc" x="41" y="14" width="36" height="36"/><text x="59" y="72" class="c b" style="font-size:12px">PSC</text></g>
+          <g transform="translate(366 374)"><rect width="118" height="88" rx="12" class="box"/><use href="#gcp-interconnect" x="41" y="14" width="36" height="36"/><text x="59" y="72" class="c b" style="font-size:12px">Interconnect</text></g>
+          <g transform="translate(496 374)"><rect width="118" height="88" rx="12" class="box"/><use href="#gcp-fw" x="41" y="14" width="36" height="36"/><text x="59" y="72" class="c b" style="font-size:12px">Cloud NGFW</text></g>
+        </g>
+
+        <!-- Layer 1 (Base): Organization, Cloud Identity, KMS & Billing -->
+        <g class="g-rv" style="--i:0">
+          <rect x="56" y="534" width="608" height="162" rx="18" class="box"/>
+          <text x="82" y="564" class="t2">LAYER 1 · ORGANIZATION, CLOUD IDENTITY &amp; GUARDRAILS</text>
+          <g transform="translate(82 584)"><rect width="130" height="88" rx="12" class="box gcp"/><use href="#gcp-org" x="47" y="14" width="36" height="36"/><text x="65" y="72" class="c b" style="font-size:12px">Org &amp; Folders</text></g>
+          <g transform="translate(224 584)"><rect width="130" height="88" rx="12" class="box gcp"/><use href="#gcp-iam" x="47" y="14" width="36" height="36"/><text x="65" y="72" class="c b" style="font-size:12px">IAM &amp; Identity</text></g>
+          <g transform="translate(366 584)"><rect width="130" height="88" rx="12" class="box gcp"/><use href="#gcp-kms" x="47" y="14" width="36" height="36"/><text x="65" y="72" class="c b" style="font-size:12px">Cloud KMS</text></g>
+          <g transform="translate(508 584)"><rect width="130" height="88" rx="12" class="box gcp"/><use href="#gcp-billing" x="47" y="14" width="36" height="36"/><text x="65" y="72" class="c b" style="font-size:12px">Billing</text></g>
+        </g>
+
+        <!-- Upward inheritance connectors between stacked layers -->
+        <path d="M250 534V489" class="flow" marker-end="url(#lzc-arr)"/>
+        <path d="M470 534V489" class="flow" marker-end="url(#lzc-arr)"/>
+        <path d="M250 324V279" class="flow" marker-end="url(#lzc-arr)"/>
+        <path d="M470 324V279" class="flow" marker-end="url(#lzc-arr)"/>
+
+        <text x="360" y="760" class="t2 c">ORG HIERARCHY · SHARED VPC · HYBRID INTERCONNECT · VPC-SC</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 · RESOURCE HIERARCHY (pattern: svg.dia.w inside .fill + 3 principle cards) ============ -->
+<section class="slide" id="lz-hierarchy" data-chapter="Foundation" data-title="Isolate governance with Organization, Folders, and Projects">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Foundation · resource hierarchy</div>
+    <h2 class="rv" style="--i:1">Isolate governance with <b>Organization, Folders, and Projects</b></h2>
+    <p class="lede rv" style="--i:2">IAM bindings and Organization Policy constraints inherit downward, letting platform teams enforce guardrails once per environment.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+    <svg class="dia w" viewBox="0 0 1312 290" role="img" aria-label="Google Cloud resource hierarchy: Organization node linked to Organization Policy constraints and Cloud Billing accounts, branching into Common, Production, and Non-Production folders, each containing isolated Host, Security, Service, and CI/CD Projects.">
+      <defs>
+        <marker id="lzh-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+      </defs>
+      <!-- Org level -->
+      <g class="g-rv" style="--i:0">
+        <rect x="466" y="4" width="380" height="58" rx="12" class="box hl"/>
+        <use href="#gcp-org" x="480" y="16" width="34" height="34"/>
+        <text x="524" y="30" class="b">Organization (example.com)</text>
+        <text x="524" y="48" class="lbl">Cloud Identity · Org Policies · Audit Sink</text>
+
+        <path d="M466 33H388" class="ln thin" stroke-dasharray="4 4"/>
+        <rect x="148" y="10" width="240" height="46" rx="10" class="box gcp"/>
+        <use href="#ms-policy" x="158" y="20" width="26" height="26" class="ico"/>
+        <text x="192" y="30" class="b" style="font-size:12.5px">Org Policy Constraints</text>
+        <text x="192" y="46" class="lbl">Preventive root guardrails</text>
+
+        <path d="M846 33H924" class="ln thin" stroke-dasharray="4 4"/>
+        <rect x="924" y="10" width="240" height="46" rx="10" class="box gcp"/>
+        <use href="#gcp-billing" x="934" y="20" width="26" height="26"/>
+        <text x="968" y="30" class="b" style="font-size:12.5px">Cloud Billing Accounts</text>
+        <text x="968" y="46" class="lbl">Budgets &amp; BigQuery export</text>
+      </g>
+
+      <!-- Org -> Folders orthogonal trunk -->
+      <path d="M656 62V84M214 84H1098" class="ln"/>
+      <path d="M214 84V105" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M656 84V105" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M1098 84V105" class="ln" marker-end="url(#lzh-arr)"/>
+
+      <!-- Folder level -->
+      <g class="g-rv" style="--i:1">
+        <rect x="48" y="108" width="332" height="56" rx="10" class="box gcp"/>
+        <use href="#ms-account-tree" x="62" y="122" width="28" height="28" class="ico"/>
+        <text x="100" y="133" class="b" style="font-size:13px">fldr-common (Shared Services)</text>
+        <text x="100" y="151" class="lbl">Shared VPC Host · KMS · Logging · SCC</text>
+
+        <rect x="490" y="108" width="332" height="56" rx="10" class="box gcp"/>
+        <use href="#ms-account-tree" x="504" y="122" width="28" height="28" class="ico"/>
+        <text x="542" y="133" class="b" style="font-size:13px">fldr-production</text>
+        <text x="542" y="151" class="lbl">Enforced VPC-SC · CMEK · Change gates</text>
+
+        <rect x="932" y="108" width="332" height="56" rx="10" class="box gcp"/>
+        <use href="#ms-account-tree" x="946" y="122" width="28" height="28" class="ico"/>
+        <text x="984" y="133" class="b" style="font-size:13px">fldr-non-production</text>
+        <text x="984" y="151" class="lbl">Dev &amp; staging · Dry-run perimeter tests</text>
+      </g>
+
+      <!-- Folders -> Projects connectors -->
+      <path d="M214 164V186M107 186H321" class="ln"/>
+      <path d="M107 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M321 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+
+      <path d="M656 164V186M549 186H763" class="ln"/>
+      <path d="M549 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M763 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+
+      <path d="M1098 164V186M991 186H1205" class="ln"/>
+      <path d="M991 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+      <path d="M1205 186V207" class="ln" marker-end="url(#lzh-arr)"/>
+
+      <!-- Project level (6 projects) -->
+      <g class="g-rv" style="--i:2">
+        <rect x="8" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-vpc" x="18" y="228" width="30" height="30"/>
+        <text x="56" y="241" class="b" style="font-size:12.5px">Host Project</text>
+        <text x="56" y="259" class="lbl">Shared VPC &amp; DNS</text>
+
+        <rect x="222" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-scc" x="232" y="228" width="30" height="30"/>
+        <text x="270" y="241" class="b" style="font-size:12.5px">Security &amp; Logs</text>
+        <text x="270" y="259" class="lbl">KMS · SCC · Audit</text>
+
+        <rect x="450" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-project" x="460" y="228" width="30" height="30"/>
+        <text x="498" y="241" class="b" style="font-size:12.5px">Prod App Project</text>
+        <text x="498" y="259" class="lbl">Cloud Run · GKE</text>
+
+        <rect x="664" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-bigquery" x="674" y="228" width="30" height="30"/>
+        <text x="712" y="241" class="b" style="font-size:12.5px">Prod Data Project</text>
+        <text x="712" y="259" class="lbl">BigQuery · Storage</text>
+
+        <rect x="892" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-project" x="902" y="228" width="30" height="30"/>
+        <text x="940" y="241" class="b" style="font-size:12.5px">Dev Workload</text>
+        <text x="940" y="259" class="lbl">Non-prod VPC</text>
+
+        <rect x="1106" y="210" width="198" height="72" rx="10" class="box"/>
+        <use href="#gcp-build" x="1116" y="228" width="30" height="30"/>
+        <text x="1154" y="241" class="b" style="font-size:12.5px">CI/CD Project</text>
+        <text x="1154" y="259" class="lbl">Cloud Build IaC</text>
+      </g>
+    </svg>
+  </div>
+  <div class="grid g3 rv" style="--i:4">
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#ms-policy"/></svg><h4>Least-privilege inheritance</h4></div><p>Bind broad read and audit roles on folders; grant workload permissions only inside service projects.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-vpc"/></svg><h4>Environment isolation</h4></div><p>Separate production, non-production, and shared services into distinct folders and Shared VPCs.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-billing"/></svg><h4>Exact cost attribution</h4></div><p>One project per workload boundary maps budgets, quotas, and BigQuery billing exports cleanly.</p></div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">Resource hierarchy</a> · <a href="https://docs.cloud.google.com/architecture/landing-zones">Landing zone design in Google Cloud</a></div>
+</section>
+
+<!-- ============ 03 · REFERENCE LANDING ZONE ARCHITECTURE (pattern: full-width resource-level SVG) ============ -->
+<section class="slide" id="lz-architecture" data-chapter="Foundation" data-title="Reference landing zone: Shared VPC, hybrid connectivity, and VPC-SC">
+  <div class="head" style="margin-bottom:10px">
+    <div class="eyebrow rv" style="--i:0">Reference landing zone · resource level</div>
+    <h2 class="compact rv" style="--i:1">Shared VPC, hybrid connectivity, and <b>VPC Service Controls</b></h2>
+  </div>
+  <div class="dia-wrap rv" style="--i:2">
+    <svg class="dia" viewBox="0 0 1312 548" role="img" aria-label="Google Cloud Security Foundations landing zone architecture: External HTTPS traffic enters through Global External ALB and Cloud Armor to Cloud NGFW in the Shared VPC Host Project. On-premises networks connect over Cloud Interconnect and HA Cloud VPN to Cloud Router. Attached Service Projects run Cloud Run, GKE Autopilot, and Shielded Compute Engine VMs with zero external IPs and reach BigQuery, Cloud Storage, and managed databases via Private Service Connect inside a VPC Service Controls perimeter. Centralized Security, Cloud KMS, Secret Manager, Cloud Logging, and Cloud Audit Logs projects govern the organization.">
+      <defs>
+        <marker id="lza-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+        <marker id="lza-arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead warn"/></marker>
+      </defs>
+
+      <!-- Col 1: Edge Ingress & On-Premises Hybrid (x=0..164) -->
+      <g class="g-rv" style="--i:0">
+        <rect x="0" y="54" width="164" height="96" rx="12" class="box"/>
+        <use href="#gcp-lb" x="12" y="66" width="28" height="28"/>
+        <text x="48" y="80" class="b">External ALB</text>
+        <text x="48" y="96" class="lbl">+ Cloud Armor</text>
+        <text x="12" y="132" class="lbl">TLS edge + WAF policy</text>
+
+        <rect x="0" y="196" width="164" height="96" rx="12" class="box"/>
+        <use href="#ms-domain" x="12" y="208" width="28" height="28" class="ico"/>
+        <text x="48" y="222" class="b">On-Premises</text>
+        <text x="48" y="238" class="lbl">Enterprise DC</text>
+        <text x="12" y="274" class="lbl">RFC 1918 · BGP peers</text>
+
+        <rect x="0" y="340" width="164" height="128" rx="12" class="box hl"/>
+        <use href="#gcp-interconnect" x="12" y="352" width="28" height="28"/>
+        <text x="48" y="366" class="b">Interconnect</text>
+        <text x="48" y="382" class="lbl">Dedicated / Cross</text>
+        <use href="#gcp-vpn" x="12" y="406" width="28" height="28"/>
+        <text x="48" y="420" class="b">HA Cloud VPN</text>
+        <text x="48" y="436" class="lbl">Encrypted HA</text>
+      </g>
+
+      <!-- Outer Organization Boundary (x=194..1312) -->
+      <rect x="194" y="0" width="1118" height="548" rx="16" class="box zone"/>
+      <use href="#gcp-org" x="208" y="10" width="22" height="22"/>
+      <text x="238" y="26" class="t2">GOOGLE CLOUD ORGANIZATION · SECURITY FOUNDATIONS LANDING ZONE</text>
+
+      <!-- Zone A: Shared VPC Host Project (x=210..530) -->
+      <g class="g-rv" style="--i:1">
+        <rect x="210" y="42" width="320" height="386" rx="14" class="box zone2"/>
+        <use href="#gcp-vpc" x="222" y="49" width="20" height="20"/>
+        <text x="248" y="64" class="t2">SHARED VPC HOST PROJECT</text>
+        <text x="222" y="87" class="lbl">Global VPC · Multi-region subnets</text>
+
+        <rect x="222" y="96" width="296" height="320" rx="10" class="box sub"/>
+        <rect x="234" y="108" width="272" height="50" rx="9" class="box"/>
+        <use href="#gcp-fw" x="244" y="118" width="30" height="30"/>
+        <text x="282" y="130" class="b" style="font-size:12.5px">Cloud NGFW</text>
+        <text x="282" y="147" class="lbl">Hierarchical firewall policies</text>
+
+        <rect x="234" y="168" width="272" height="50" rx="9" class="box gcp"/>
+        <use href="#gcp-psc" x="244" y="178" width="30" height="30"/>
+        <text x="282" y="190" class="b" style="font-size:12.5px">Private Service Connect</text>
+        <text x="282" y="207" class="lbl">Private Google APIs &amp; producers</text>
+
+        <rect x="234" y="228" width="272" height="50" rx="9" class="box"/>
+        <use href="#gcp-nat" x="244" y="238" width="30" height="30"/>
+        <text x="282" y="250" class="b" style="font-size:12.5px">Cloud NAT</text>
+        <text x="282" y="267" class="lbl">Controlled outbound egress</text>
+
+        <rect x="234" y="288" width="272" height="50" rx="9" class="box"/>
+        <use href="#gcp-dns" x="244" y="298" width="30" height="30"/>
+        <text x="282" y="310" class="b" style="font-size:12.5px">Cloud DNS</text>
+        <text x="282" y="327" class="lbl">Private zones &amp; hybrid forwarding</text>
+
+        <rect x="234" y="348" width="272" height="50" rx="9" class="box"/>
+        <use href="#gcp-router" x="244" y="358" width="30" height="30"/>
+        <text x="282" y="370" class="b" style="font-size:12.5px">Cloud Router</text>
+        <text x="282" y="387" class="lbl">Dynamic BGP route exchange</text>
+      </g>
+
+      <!-- Zone B: Attached Service Projects (x=560..888) -->
+      <g class="g-rv" style="--i:2">
+        <rect x="560" y="42" width="328" height="386" rx="14" class="box gcp"/>
+        <use href="#gcp-project" x="572" y="49" width="20" height="20"/>
+        <text x="598" y="64" class="t2">ATTACHED SERVICE PROJECTS</text>
+        <text x="572" y="87" class="lbl">Teams deploy onto Host subnets</text>
+
+        <rect x="572" y="96" width="304" height="320" rx="10" class="box sub"/>
+        <text x="584" y="114" class="lbl">Regional Subnets (us-central1 / us-east4)</text>
+
+        <rect x="584" y="126" width="280" height="82" rx="10" class="box"/>
+        <use href="#gcp-run" x="596" y="138" width="32" height="32"/>
+        <text x="636" y="152" class="b" style="font-size:12.5px">Serverless Apps</text>
+        <text x="636" y="169" class="lbl">Cloud Run · Direct VPC</text>
+        <text x="596" y="194" class="lbl">Internal ingress, zero public IPs</text>
+
+        <rect x="584" y="224" width="280" height="82" rx="10" class="box"/>
+        <use href="#gcp-gke" x="596" y="236" width="32" height="32"/>
+        <text x="636" y="250" class="b" style="font-size:12.5px">Container Platform</text>
+        <text x="636" y="267" class="lbl">GKE Autopilot · Private nodes</text>
+        <text x="596" y="292" class="lbl">Workload Identity Federation</text>
+
+        <rect x="584" y="322" width="280" height="82" rx="10" class="box"/>
+        <use href="#gcp-compute" x="596" y="334" width="32" height="32"/>
+        <text x="636" y="348" class="b" style="font-size:12.5px">VM Workloads</text>
+        <text x="636" y="365" class="lbl">Compute Engine · Shielded VMs</text>
+        <text x="596" y="390" class="lbl">External IPs blocked by Org Policy</text>
+      </g>
+
+      <!-- Zone C: VPC Service Controls Perimeter (x=918..1296) -->
+      <g class="g-rv" style="--i:3">
+        <rect x="918" y="42" width="378" height="386" rx="14" class="box warnz"/>
+        <use href="#gcp-vpcsc" x="930" y="49" width="20" height="20"/>
+        <text x="956" y="64" class="t2">VPC SERVICE CONTROLS PERIMETER</text>
+        <text x="930" y="87" class="lbl">Context-aware data exfiltration boundary</text>
+
+        <rect x="930" y="104" width="354" height="90" rx="10" class="box hl"/>
+        <use href="#gcp-bigquery" x="942" y="122" width="36" height="36"/>
+        <text x="988" y="138" class="b" style="font-size:12.5px">BigQuery</text>
+        <text x="988" y="156" class="lbl">Enterprise analytics warehouse</text>
+        <text x="942" y="182" class="lbl">Perimeter-restricted private API access</text>
+
+        <rect x="930" y="210" width="354" height="90" rx="10" class="box"/>
+        <use href="#gcp-storage" x="942" y="228" width="36" height="36"/>
+        <text x="988" y="244" class="b" style="font-size:12.5px">Cloud Storage</text>
+        <text x="988" y="262" class="lbl">Dual-region buckets &amp; data lake</text>
+        <text x="942" y="288" class="lbl">CMEK encryption + Uniform bucket access</text>
+
+        <rect x="930" y="316" width="354" height="90" rx="10" class="box"/>
+        <use href="#gcp-sql" x="942" y="334" width="36" height="36"/>
+        <text x="988" y="350" class="b" style="font-size:12.5px">Managed Databases</text>
+        <text x="988" y="368" class="lbl">Cloud SQL &amp; AlloyDB via PSC</text>
+        <text x="942" y="394" class="lbl">Private IP connectivity only</text>
+      </g>
+
+      <!-- Bottom Strip: Centralized Security, KMS & Logging Projects (x=210..1296) -->
+      <g class="g-rv" style="--i:4">
+        <rect x="210" y="450" width="1086" height="86" rx="12" class="box grey"/>
+        <text x="224" y="468" class="t2">CENTRALIZED SECURITY, KMS &amp; AUDIT LOGGING PROJECTS</text>
+
+        <rect x="224" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-scc" x="234" y="489" width="24" height="24"/>
+        <text x="266" y="498" class="b" style="font-size:12px">Security Cmd Center</text>
+        <text x="266" y="514" class="lbl">Org-wide posture</text>
+
+        <rect x="438" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-kms" x="448" y="489" width="24" height="24"/>
+        <text x="480" y="498" class="b" style="font-size:12px">Cloud KMS</text>
+        <text x="480" y="514" class="lbl">Dedicated KMS project</text>
+
+        <rect x="652" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-secret" x="662" y="489" width="24" height="24"/>
+        <text x="694" y="498" class="b" style="font-size:12px">Secret Manager</text>
+        <text x="694" y="514" class="lbl">Central secret store</text>
+
+        <rect x="866" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-logging" x="876" y="489" width="24" height="24"/>
+        <text x="908" y="498" class="b" style="font-size:12px">Cloud Logging</text>
+        <text x="908" y="514" class="lbl">Org log router sink</text>
+
+        <rect x="1080" y="478" width="202" height="46" rx="8" class="box"/>
+        <use href="#gcp-audit" x="1090" y="489" width="24" height="24"/>
+        <text x="1122" y="498" class="b" style="font-size:12px">Cloud Audit Logs</text>
+        <text x="1122" y="514" class="lbl">Immutable retention</text>
+      </g>
+
+      <!-- Clean orthogonal connectors through 30px gutters -->
+      <path d="M164 130H231" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M82 292V337" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M164 373H231" class="flow" marker-end="url(#lza-arr)"/>
+
+      <!-- Gutter A->B (x=545): Host Project <-> Service Projects -->
+      <path d="M506 133H545M506 193H545M506 253H545M506 313H545" class="ln"/>
+      <path d="M545 133V363" class="flow"/>
+      <path d="M545 167H581" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M545 265H581" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M545 363H581" class="flow" marker-end="url(#lza-arr)"/>
+
+      <!-- Gutter B->C (x=903): Service Projects -> VPC-SC Perimeter via PSC -->
+      <path d="M864 167H903M864 265H903M864 363H903" class="flow"/>
+      <path d="M903 149V361" class="flow"/>
+      <path d="M903 149H927" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M903 255H927" class="flow" marker-end="url(#lza-arr)"/>
+      <path d="M903 361H927" class="flow" marker-end="url(#lza-arr)"/>
+
+      <!-- Control plane links across y=428..450 gap -->
+      <path d="M370 450V430" class="ln thin" stroke-dasharray="3 3"/>
+      <path d="M724 450V430" class="ln thin" stroke-dasharray="3 3"/>
+      <path d="M1107 450V430" class="ln thin" stroke-dasharray="3 3"/>
+
+      <!-- Numbered pins 1..6 -->
+      <g>
+        <circle cx="179" cy="130" r="11" class="pin"/><text x="179" y="134.5" class="pin-t">1</text>
+        <circle cx="179" cy="373" r="11" class="pin"/><text x="179" y="377.5" class="pin-t">2</text>
+        <circle cx="545" cy="167" r="11" class="pin"/><text x="545" y="171.5" class="pin-t">3</text>
+        <circle cx="903" cy="204" r="11" class="pin"/><text x="903" y="208.5" class="pin-t">4</text>
+        <circle cx="545" cy="313" r="11" class="pin"/><text x="545" y="317.5" class="pin-t">5</text>
+        <circle cx="724" cy="439" r="11" class="pin"/><text x="724" y="443.5" class="pin-t">6</text>
+      </g>
+    </svg>
+  </div>
+  <div class="legend rv" style="--i:3;--cols:6">
+    <div><b>1</b>External HTTPS enters via Global External ALB + Cloud Armor into Cloud NGFW</div>
+    <div><b>2</b>On-premises networks link over Cloud Interconnect or HA VPN to Cloud Router</div>
+    <div><b>3</b>Attached Service Projects consume Host subnets with zero external IPs</div>
+    <div><b>4</b>Workloads reach BigQuery, Storage, and databases privately via PSC in VPC-SC</div>
+    <div><b>5</b>Cloud DNS and Cloud NAT govern private name resolution and controlled egress</div>
+    <div><b>6</b>Centralized SCC, Cloud KMS, Secret Manager, and Audit Logs govern every folder</div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/blueprints/security-foundations">Security Foundations Blueprint</a> · <a href="https://docs.cloud.google.com/architecture/best-practices-vpc-design">Best practices for VPC design</a> · <a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls</a></div>
+</section>
+
+<!-- ============ 04 · DEPLOYMENT ARCHETYPES (pattern: 6-row comparison table) ============ -->
+<section class="slide" id="lz-archetypes" data-chapter="Resilience" data-title="Match deployment archetypes to availability and residency goals">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Resilience · deployment archetypes</div>
+    <h2 class="rv" style="--i:1">Match <b>deployment archetypes</b> to availability and residency goals</h2>
+    <p class="lede rv" style="--i:2">Pick the simplest topology that meets SLA, recovery, latency, and residency targets.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <table class="t">
+    <thead>
+      <tr>
+        <th style="width:15%">Archetype</th>
+        <th style="width:25%">Fault boundary</th>
+        <th style="width:32%">Strengths</th>
+        <th style="width:28%">Primary trade-off</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Zonal</td>
+        <td data-label="Fault boundary">Single zone</td>
+        <td data-label="Strengths">Lowest cost, minimal latency</td>
+        <td data-label="Primary trade-off">Zone outage causes downtime</td>
+      </tr>
+      <tr>
+        <td>Regional</td>
+        <td data-label="Fault boundary">Multiple zones</td>
+        <td data-label="Strengths"><span class="yes">Survives zone loss</span>; clear residency</td>
+        <td data-label="Primary trade-off">Regional outage disrupts service</td>
+      </tr>
+      <tr>
+        <td>Multi-regional</td>
+        <td data-label="Fault boundary">Two or more regions</td>
+        <td data-label="Strengths">Survives regional loss; lower latency</td>
+        <td data-label="Primary trade-off">Cross-region replication cost</td>
+      </tr>
+      <tr>
+        <td>Global</td>
+        <td data-label="Fault boundary">Global ALB + multi-region</td>
+        <td data-label="Strengths">Highest uptime, uniform global reach</td>
+        <td data-label="Primary trade-off">Strict consistency and residency</td>
+      </tr>
+      <tr>
+        <td>Hybrid</td>
+        <td data-label="Fault boundary">On-prem + Google Cloud</td>
+        <td data-label="Strengths">Keeps regulated tiers on-premises</td>
+        <td data-label="Primary trade-off">Interconnect and split ops</td>
+      </tr>
+      <tr>
+        <td>Multicloud</td>
+        <td data-label="Fault boundary">Google + other clouds</td>
+        <td data-label="Strengths">Best-of-breed cross-cloud services</td>
+        <td data-label="Primary trade-off">Egress, identity, and skill overhead</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout rv" style="--i:4"><b>Landing zone rule:</b> default to Regional; adopt Multi-regional or Global only when RTO/RPO justifies replication.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/deployment-archetypes">Deployment archetypes</a> · <a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a></div>
+</section>
+
+<!-- ============ 05 · WELL-ARCHITECTED PILLARS (pattern: 6 compact cards) ============ -->
+<section class="slide" id="lz-waf" data-chapter="Well-Architected" data-title="Six Well-Architected pillars shape every foundation trade-off">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Well-Architected Framework · six pillars</div>
+    <h2 class="rv" style="--i:1">Six <b>Well-Architected pillars</b> shape every foundation trade-off</h2>
+    <p class="lede rv" style="--i:2">Every landing zone guardrail optimizes one pillar while introducing an explicit operational or cost trade-off to govern.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="grid g3">
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-build"/></svg><h4>Operational excellence</h4></div><p>Codify folders and VPCs in Terraform with Cloud Build; trade-off is upfront review discipline.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-scc"/></svg><h4>Security, privacy &amp; compliance</h4></div><p>Enforce Org Policies, CMEK, and VPC-SC; trade-off is structured exception governance.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-interconnect"/></svg><h4>Reliability</h4></div><p>Deploy multi-zone subnets and redundant Interconnect; trade-off is higher baseline network spend.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-billing"/></svg><h4>Cost optimization</h4></div><p>Export billing to BigQuery with folder budgets; trade-off is stricter project labeling and quotas.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#ms-speed"/></svg><h4>Performance optimization</h4></div><p>Terminate traffic close to users with Global ALB; trade-off is regional capacity planning.</p></div>
+    <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#ms-eco"/></svg><h4>Sustainability</h4></div><p>Choose low-carbon regions and scale-to-zero Cloud Run; trade-off is latency versus carbon-free energy.</p></div>
+  </div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a></div>
+</section>
+
+<!-- ============ 06 · GITOPS DELIVERY (pattern: 4-step arrowrow + tint cards + callout) ============ -->
+<section class="slide" id="lz-gitops" data-chapter="Operations" data-title="Deliver foundations declaratively with Terraform and Cloud Build">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Operations · GitOps delivery</div>
+    <h2 class="rv" style="--i:1">Deliver foundations <b>declaratively with Terraform and Cloud Build</b></h2>
+    <p class="lede rv" style="--i:2">Eliminate console drift: every folder, subnet, firewall, and VPC-SC change ships through reviewed code.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="grid arrowrow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="step"><div class="n">1</div><svg class="ic" aria-hidden="true"><use href="#ms-code"/></svg><h4>Terraform IaC</h4><p>Model folders, Shared VPC, IAM, and VPC-SC in Git modules.</p></div>
+    <div class="step"><div class="n">2</div><svg class="ic" aria-hidden="true"><use href="#gcp-build"/></svg><h4>Cloud Build checks</h4><p>Run terraform plan, policy checks, and dry-run perimeter diffs.</p></div>
+    <div class="step"><div class="n">3</div><svg class="ic" aria-hidden="true"><use href="#ms-shield"/></svg><h4>Peer approval</h4><p>Platform and security owners approve diffs before prod promotion.</p></div>
+    <div class="step"><div class="n">4</div><svg class="ic" aria-hidden="true"><use href="#gcp-scc"/></svg><h4>Detective ops</h4><p>Security Command Center and Audit Logs flag out-of-band drift.</p></div>
+  </div>
+  </div>
+  <div class="grid g3 rv" style="--i:4">
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-wif"/></svg><h4>Keyless CI/CD</h4></div><p>Short-lived Workload Identity tokens replace static keys.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-audit"/></svg><h4>Audit traceability</h4></div><p>Every resource change maps from commit to Cloud Audit Logs.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-vpcsc"/></svg><h4>Dry-run perimeters</h4></div><p>Test VPC-SC rules in dry-run mode before production enforcement.</p></div>
+  </div>
+  <div class="callout rv" style="--i:5"><b>Baseline rule:</b> bootstrap once with break-glass controls, then route every foundation change through GitOps.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/architecture/blueprints/security-foundations">Security Foundations Blueprint</a> · <a href="https://docs.cloud.google.com/build/docs/overview">Cloud Build overview</a></div>
+</section>
+
+<!-- ============ 07 · REFERENCES (pattern: verification stamp + grouped official docs) ============ -->
+<section class="slide" id="references" data-chapter="References" data-title="References">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">References</div>
+    <h2 class="rv" style="--i:1">Every landing zone choice, <b>grounded in official docs</b></h2>
+    <div class="rv" style="--i:2;margin-top:16px"><span class="stamp"><svg aria-hidden="true"><use href="#ms-check"/></svg>Verified against official Google Cloud documentation · 29 November 2026</span></div>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="refs">
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-org"/></svg>Landing Zones &amp; Hierarchy</h4><ul>
+      <li><a href="https://docs.cloud.google.com/architecture/landing-zones">Landing zone design in Google Cloud</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/architecture/blueprints/security-foundations">Google Cloud Security Foundations Blueprint</a> <span>Blueprints</span></li>
+      <li><a href="https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">Resource hierarchy</a> <span>Resource Manager</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-vpc"/></svg>Networking &amp; Connectivity</h4><ul>
+      <li><a href="https://docs.cloud.google.com/architecture/best-practices-vpc-design">Best practices for VPC design</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/vpc/docs/shared-vpc">Shared VPC overview</a> <span>VPC</span></li>
+      <li><a href="https://docs.cloud.google.com/vpc/docs/private-service-connect">Private Service Connect</a> <span>VPC</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-scc"/></svg>Security &amp; Governance</h4><ul>
+      <li><a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls overview</a> <span>VPC-SC</span></li>
+      <li><a href="https://docs.cloud.google.com/iam/docs/overview">IAM overview</a> <span>IAM</span></li>
+      <li><a href="https://docs.cloud.google.com/kms/docs">Cloud KMS documentation</a> <span>Cloud KMS</span></li>
+      <li><a href="https://docs.cloud.google.com/secret-manager/docs">Secret Manager documentation</a> <span>Secret Manager</span></li>
+      <li><a href="https://docs.cloud.google.com/security-command-center/docs/concepts-security-command-center-overview">Security Command Center overview</a> <span>SCC</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#ms-layers"/></svg>Framework &amp; Automation</h4><ul>
+      <li><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud Well-Architected Framework</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/architecture/deployment-archetypes">Deployment archetypes</a> <span>Architecture Center</span></li>
+      <li><a href="https://docs.cloud.google.com/build/docs/overview">Cloud Build overview</a> <span>Cloud Build</span></li>
+      <li><a href="https://cloud.google.com/icons">Official Google Cloud icons</a> <span>Architecture Center</span></li>
+    </ul></div>
+  </div>
+  </div>
+</section>

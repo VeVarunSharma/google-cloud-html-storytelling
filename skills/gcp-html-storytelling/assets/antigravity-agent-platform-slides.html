@@ -1,0 +1,457 @@
+<!-- ============ 01 · COVER (pattern: title + custom Gate / Bridge art) ============ -->
+<section class="slide title" id="agy-cover" data-chapter="Overview" data-title="Google Antigravity on Gemini Enterprise Agent Platform">
+  <div class="title-grid">
+    <div class="title-copy">
+      <div class="eyebrow rv" style="--i:0">Enterprise AI Developer Tools · Gemini Enterprise</div>
+      <h1 class="rv" style="--i:1">Connect <b>Google Antigravity</b> to Agent Platform</h1>
+      <p class="lede rv" style="--i:2">How engineering teams run Antigravity App, CLI, and IDE extensions against organization-governed Gemini 4 and partner models inside private Google Cloud networking.</p>
+      <div class="title-meta rv" style="--i:3">
+        <div><b>Engineering &amp; Security</b><span>Target audience</span></div>
+        <div><b>November 2026</b><span>Sources verified</span></div>
+        <div><b>Enterprise Architecture</b><span>Dual PSC &amp; VPC-SC</span></div>
+      </div>
+    </div>
+    <div class="title-art" aria-hidden="true">
+      <svg viewBox="0 0 720 810" class="dia" aria-hidden="true">
+        <defs>
+          <radialGradient id="agc-glow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--gcp);stop-opacity:.18"/><stop offset="1" style="stop-color:var(--gcp);stop-opacity:0"/></radialGradient>
+          <pattern id="agc-grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" style="stroke:var(--gcp);stroke-opacity:.09"/></pattern>
+          <marker id="agc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+        </defs>
+        <rect width="720" height="810" fill="url(#agc-grid)"/>
+        <circle cx="360" cy="405" r="270" fill="url(#agc-glow)"/>
+
+        <!-- Left column: Antigravity Clients -->
+        <g class="g-rv" style="--i:0">
+          <rect x="32" y="188" width="194" height="436" rx="18" class="box gcp"/>
+          <text x="129" y="218" class="t2 c">ANTIGRAVITY</text>
+          <rect x="52" y="240" width="154" height="124" rx="16" class="box hl"/>
+          <use href="#agy-icon" x="101" y="256" width="56" height="56"/>
+          <text x="129" y="338" class="c b" style="font-size:13px">Clients</text>
+
+          <rect x="48" y="384" width="162" height="56" rx="12" class="box"/>
+          <use href="#agy-icon" x="60" y="400" width="24" height="24"/>
+          <text x="92" y="417" class="b" style="font-size:12.5px">Desktop App</text>
+
+          <rect x="48" y="454" width="162" height="56" rx="12" class="box"/>
+          <use href="#ms-terminal" x="60" y="470" width="24" height="24" class="ico"/>
+          <text x="92" y="487" class="b" style="font-size:12.5px">CLI (agy)</text>
+
+          <rect x="48" y="524" width="162" height="56" rx="12" class="box"/>
+          <use href="#ms-code" x="60" y="540" width="24" height="24" class="ico"/>
+          <text x="92" y="557" class="b" style="font-size:12.5px">IDE Extensions</text>
+        </g>
+
+        <!-- Center gate: PSC + VPC-SC + IAM -->
+        <g class="g-rv" style="--i:1">
+          <rect x="266" y="142" width="188" height="526" rx="20" class="box warnz"/>
+          <text x="360" y="172" class="t2 c">PRIVATE GATE</text>
+          <circle cx="360" cy="416" r="72" class="ring pulse"/>
+
+          <rect x="284" y="198" width="152" height="128" rx="14" class="box"/>
+          <use href="#gcp-psc" x="338" y="216" width="44" height="44"/>
+          <text x="360" y="282" class="c b" style="font-size:13px">Dual PSC</text>
+          <text x="360" y="302" class="c lbl">Global + Regional</text>
+
+          <rect x="284" y="352" width="152" height="128" rx="14" class="box hl"/>
+          <use href="#gcp-vpcsc" x="338" y="370" width="44" height="44"/>
+          <text x="360" y="436" class="c b" style="font-size:13px">VPC-SC</text>
+          <text x="360" y="456" class="c lbl">API perimeter</text>
+
+          <rect x="284" y="506" width="152" height="128" rx="14" class="box"/>
+          <use href="#gcp-iam" x="338" y="524" width="44" height="44"/>
+          <text x="360" y="590" class="c b" style="font-size:13px">SSO · WIF · IAM</text>
+          <text x="360" y="610" class="c lbl">Least privilege</text>
+        </g>
+
+        <!-- Right column: Agent Platform Models -->
+        <g class="g-rv" style="--i:2">
+          <rect x="494" y="188" width="194" height="436" rx="18" class="box gcp"/>
+          <text x="591" y="218" class="t2 c">AGENT PLATFORM</text>
+
+          <rect x="512" y="240" width="158" height="108" rx="14" class="box hl"/>
+          <use href="#gcp-vertex" x="571" y="254" width="40" height="40"/>
+          <text x="591" y="314" class="c b" style="font-size:13px">Gemini 4</text>
+          <text x="591" y="332" class="c lbl">Neon · Argon · 3.8</text>
+
+          <rect x="512" y="366" width="158" height="108" rx="14" class="box"/>
+          <use href="#gdm-gemma" x="571" y="380" width="40" height="40"/>
+          <text x="591" y="440" class="c b" style="font-size:13px">Gemma 4</text>
+          <text x="591" y="458" class="c lbl">Open weights</text>
+
+          <rect x="512" y="492" width="158" height="108" rx="14" class="box"/>
+          <use href="#ms-spark" x="571" y="506" width="40" height="40" class="ico"/>
+          <text x="591" y="566" class="c b" style="font-size:13px">Partner MaaS</text>
+          <text x="591" y="584" class="c lbl">Claude 5.5 · Mistral</text>
+        </g>
+
+        <!-- Bridge flow connectors strictly in 40px gutters -->
+        <path d="M226 262H263" class="flow" marker-end="url(#agc-arr)"/>
+        <path d="M226 416H263" class="flow" marker-end="url(#agc-arr)"/>
+        <path d="M226 570H263" class="flow" marker-end="url(#agc-arr)"/>
+        <path d="M454 294H491" class="flow" marker-end="url(#agc-arr)"/>
+        <path d="M454 420H491" class="flow" marker-end="url(#agc-arr)"/>
+        <path d="M454 546H491" class="flow" marker-end="url(#agc-arr)"/>
+
+        <text x="360" y="758" class="t2 c">ANTIGRAVITY · DUAL PSC · VPC-SC · MODEL GARDEN</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 · SURFACES & AUTH (pattern: 2x g3 cards + warn callout) ============ -->
+<section class="slide" id="agy-surfaces-auth" data-chapter="Access" data-title="Supported client surfaces and three enterprise auth flows">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Access · surfaces &amp; identity</div>
+    <h2 class="rv" style="--i:1">Supported <b>client surfaces</b> and three enterprise auth flows</h2>
+    <p class="lede rv" style="--i:2">Every supported developer surface authenticates through Cloud IAM before invoking Agent Platform models.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+    <div class="grid g3">
+      <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#agy-icon"/></svg><h4>Antigravity App</h4><span class="tag ga">GA</span></div><p>Desktop client for agentic coding and multi-file orchestration.</p></div>
+      <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#ms-terminal"/></svg><h4>Antigravity CLI (agy)</h4><span class="tag ga">GA</span></div><p>Terminal agent for headless CI pipelines and repo workflows.</p></div>
+      <div class="card"><div class="ichead"><svg aria-hidden="true"><use href="#ms-code"/></svg><h4>IDE Extensions</h4><span class="tag ga">GA</span></div><p>VS Code, Visual Studio, JetBrains, Zed, Xcode, and Eclipse.</p></div>
+    </div>
+    <div class="grid g3">
+      <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-iam"/></svg><h4>Google Cloud SSO</h4></div><p>Standard/Plus seat license or PAYG with <code>roles/discoveryengine.agentspaceUser</code>.</p></div>
+      <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-wif"/></svg><h4>BYOID via WIF</h4></div><p>Workforce Identity Federation (<code>workforcePools</code>) with Okta or corporate IdPs.</p></div>
+      <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#ms-key"/></svg><h4>Headless ADC</h4></div><p><code>AGY_ADC_AUTH=true</code> for CI and terminals; Gemini 3 Flash+ required.</p></div>
+    </div>
+  </div>
+  <div class="callout warn rv" style="--i:4"><b>Scope caveat:</b> standalone Antigravity IDE is not supported for Gemini Enterprise deployments; legacy Gemini Code Assist extensions support first-party Gemini models only.</div>
+  <div class="src"><b>Sources</b><a href="https://antigravity.google/docs/enterprise">Google Antigravity Enterprise documentation</a></div>
+</section>
+
+<!-- ============ 03 · PRIVATE NETWORKING ARCHITECTURE (pattern: full-width resource-level SVG + 6-col legend) ============ -->
+<section class="slide" id="agy-architecture" data-chapter="Networking" data-title="Private networking: Dual PSC, Private DNS, and VPC-SC">
+  <div class="head" style="margin-bottom:10px">
+    <div class="eyebrow rv" style="--i:0">Networking · resource-level architecture</div>
+    <h2 class="compact rv" style="--i:1">Private networking: <b>Dual PSC, Private DNS, and VPC-SC</b></h2>
+  </div>
+  <div class="dia-wrap rv" style="--i:2">
+    <svg class="dia" viewBox="0 0 1312 548" role="img" aria-label="Private enterprise networking architecture connecting Google Antigravity clients to Gemini Enterprise Agent Platform: Developer workstations running Antigravity App, CLI, and IDE extensions inside OS sandboxes (seatbelt or bubblewrap) authenticate with Cloud SSO, BYOID Workforce Identity Federation, or ADC and traverse corporate firewall and mTLS port 443 into a Shared VPC Host Project. Dual Private Service Connect endpoints separate global catalog and licensing (businessaicode and cloudcode-pa.googleapis.com) from regional endpoints (*.us.rep.googleapis.com and *.eu.rep.googleapis.com) resolved via Private Cloud DNS A records and inspected by Cloud NGFW. Protected APIs sit inside a VPC Service Controls perimeter enclosing Gemini Enterprise Agent Platform (Gemini 4 Neon, Carbon, Argon, Hydrogen, and Gemini 3.8 Flash), Enterprise Orchestrator, Model Garden Partner MaaS (Claude Opus and Sonnet 5.5), and Gemma 4 / ShieldGemma 2 open models, governed by IAM, Billing, Request/Response Logging, Cloud Audit Logs, and Security Command Center.">
+      <defs>
+        <marker id="aga-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" class="arrowhead strong"/></marker>
+      </defs>
+
+      <!-- Left column: Developer Environment (x=0..274) -->
+      <g class="g-rv" style="--i:0">
+        <rect x="0" y="34" width="274" height="394" rx="14" class="box grey"/>
+        <use href="#agy-icon" x="12" y="42" width="20" height="20"/>
+        <text x="38" y="57" class="t2">DEVELOPER ENVIRONMENT</text>
+        <text x="12" y="79" class="lbl">Corporate endpoint · Zero static keys</text>
+
+        <rect x="12" y="92" width="250" height="148" rx="12" class="box hl"/>
+        <use href="#agy-icon" x="24" y="106" width="32" height="32"/>
+        <text x="64" y="120" class="b" style="font-size:13px">Antigravity Clients</text>
+        <text x="64" y="138" class="lbl">App · CLI (agy) · IDE Ext</text>
+
+        <rect x="24" y="156" width="226" height="72" rx="8" class="box"/>
+        <use href="#ms-shield" x="34" y="176" width="26" height="26" class="ico"/>
+        <text x="68" y="177" class="b" style="font-size:12px">OS Sandbox</text>
+        <text x="68" y="195" class="lbl">seatbelt / bubblewrap</text>
+        <text x="68" y="213" class="lbl">allow / ask / deny rules</text>
+
+        <rect x="12" y="268" width="250" height="146" rx="12" class="box"/>
+        <use href="#gcp-wif" x="24" y="282" width="28" height="28"/>
+        <text x="60" y="294" class="b" style="font-size:12.5px">Cloud SSO / WIF / ADC</text>
+        <text x="60" y="311" class="lbl">BYOID workforcePools</text>
+
+        <use href="#gcp-netsec" x="24" y="342" width="28" height="28"/>
+        <text x="60" y="354" class="b" style="font-size:12.5px">Corp Firewall / mTLS</text>
+        <text x="60" y="371" class="lbl">Outbound HTTPS :443</text>
+        <text x="24" y="399" class="lbl">Interconnect or HA Cloud VPN</text>
+      </g>
+
+      <!-- Outer Google Cloud Organization Boundary (x=310..1312) -->
+      <rect x="310" y="0" width="1002" height="548" rx="16" class="box zone"/>
+      <use href="#gcp-org" x="324" y="10" width="22" height="22"/>
+      <text x="354" y="26" class="t2">GOOGLE CLOUD ORGANIZATION · PRIVATE ENTERPRISE BOUNDARY</text>
+
+      <!-- Middle column: Shared VPC Host Project — Dual PSC + Private DNS (x=326..766) -->
+      <g class="g-rv" style="--i:1">
+        <rect x="326" y="40" width="440" height="388" rx="14" class="box zone2"/>
+        <use href="#gcp-vpc" x="338" y="48" width="20" height="20"/>
+        <text x="364" y="63" class="t2">SHARED VPC HOST PROJECT · DUAL PSC + DNS</text>
+        <text x="338" y="84" class="lbl">Global VPC · Dual Private Service Connect endpoints</text>
+
+        <rect x="338" y="94" width="416" height="324" rx="10" class="box sub"/>
+
+        <rect x="350" y="104" width="392" height="68" rx="9" class="box gcp"/>
+        <use href="#gcp-psc" x="362" y="122" width="32" height="32"/>
+        <text x="404" y="123" class="b" style="font-size:12.5px">Global PSC / PGA Endpoint</text>
+        <text x="404" y="141" class="lbl mono">businessaicode.googleapis.com</text>
+        <text x="404" y="158" class="lbl">cloudcode-pa · License &amp; catalog</text>
+
+        <rect x="350" y="182" width="392" height="68" rx="9" class="box hl"/>
+        <use href="#gcp-psc" x="362" y="200" width="32" height="32"/>
+        <text x="404" y="201" class="b" style="font-size:12.5px">Regional PSC Endpoint</text>
+        <text x="404" y="219" class="lbl mono">*.us.rep / *.eu.rep.googleapis.com</text>
+        <text x="404" y="236" class="lbl">Avoids *.googleapis.com cert mismatch</text>
+
+        <rect x="350" y="260" width="392" height="68" rx="9" class="box"/>
+        <use href="#gcp-dns" x="362" y="278" width="32" height="32"/>
+        <text x="404" y="279" class="b" style="font-size:12.5px">Private Cloud DNS Zone</text>
+        <text x="404" y="297" class="lbl mono">A records → Regional PSC IP</text>
+        <text x="404" y="314" class="lbl">Private resolution for REP FQDNs</text>
+
+        <rect x="350" y="338" width="392" height="68" rx="9" class="box"/>
+        <use href="#gcp-fw" x="362" y="356" width="32" height="32"/>
+        <text x="404" y="357" class="b" style="font-size:12.5px">Cloud NGFW &amp; mTLS</text>
+        <text x="404" y="375" class="lbl">Port 443 allowlist &amp; mTLS policy</text>
+        <text x="404" y="392" class="lbl">Blocks unmanaged public egress</text>
+      </g>
+
+      <!-- Right column: VPC Service Controls Perimeter (x=804..1296) -->
+      <g class="g-rv" style="--i:2">
+        <rect x="804" y="40" width="492" height="388" rx="14" class="box warnz"/>
+        <use href="#gcp-vpcsc" x="816" y="48" width="20" height="20"/>
+        <text x="842" y="63" class="t2">VPC SERVICE CONTROLS PERIMETER</text>
+        <text x="816" y="84" class="lbl">Protects businessaicode + aiplatform APIs · Exfiltration boundary</text>
+
+        <rect x="816" y="96" width="468" height="72" rx="10" class="box hl"/>
+        <use href="#gcp-vertex" x="828" y="114" width="36" height="36"/>
+        <text x="874" y="118" class="b" style="font-size:13px">Gemini Enterprise Agent Platform</text>
+        <text x="874" y="137" class="lbl">Gemini 4 Neon · Carbon · Argon · Hydrogen</text>
+        <text x="874" y="154" class="lbl">Gemini 3.8 Flash · Model Armor &amp; RAG Engine</text>
+
+        <rect x="816" y="178" width="468" height="72" rx="10" class="box"/>
+        <use href="#gcp-cat-agents" x="828" y="196" width="36" height="36"/>
+        <text x="874" y="200" class="b" style="font-size:13px">Enterprise Orchestrator</text>
+        <text x="874" y="219" class="lbl">Carbon (High) + Hydrogen (High)</text>
+        <text x="874" y="236" class="lbl">Managed routing &amp; background summaries</text>
+
+        <rect x="816" y="260" width="468" height="72" rx="10" class="box"/>
+        <use href="#ms-spark" x="828" y="278" width="36" height="36" class="ico"/>
+        <text x="874" y="282" class="b" style="font-size:13px">Model Garden Partner MaaS</text>
+        <text x="874" y="301" class="lbl">Claude Opus / Sonnet 5.5 (Admin opt-in)</text>
+        <text x="874" y="318" class="lbl">Token billed · global / us / eu residency</text>
+
+        <rect x="816" y="342" width="468" height="72" rx="10" class="box"/>
+        <use href="#gdm-gemma" x="828" y="360" width="36" height="36"/>
+        <text x="874" y="364" class="b" style="font-size:13px">Open Models</text>
+        <text x="874" y="383" class="lbl">Gemma 4 &amp; ShieldGemma 2</text>
+        <text x="874" y="400" class="lbl">Self-hosted / tunable open weights</text>
+      </g>
+
+      <!-- Bottom Strip: Governance, Billing & Audit (x=326..1296) -->
+      <g class="g-rv" style="--i:3">
+        <rect x="326" y="450" width="970" height="86" rx="12" class="box grey"/>
+        <text x="340" y="468" class="t2">GOVERNANCE, BILLING &amp; AUDIT CONTROL PLANE</text>
+
+        <rect x="338" y="478" width="180" height="48" rx="8" class="box"/>
+        <use href="#gcp-iam" x="346" y="490" width="24" height="24"/>
+        <text x="376" y="499" class="b" style="font-size:12px">IAM</text>
+        <text x="376" y="515" class="lbl">agentspaceUser</text>
+
+        <rect x="529" y="478" width="180" height="48" rx="8" class="box"/>
+        <use href="#gcp-billing" x="537" y="490" width="24" height="24"/>
+        <text x="567" y="499" class="b" style="font-size:12px">Billing</text>
+        <text x="567" y="515" class="lbl">Seats / PAYG</text>
+
+        <rect x="720" y="478" width="180" height="48" rx="8" class="box"/>
+        <use href="#gcp-logging" x="728" y="490" width="24" height="24"/>
+        <text x="758" y="499" class="b" style="font-size:12px">Req/Resp Logging</text>
+        <text x="758" y="515" class="lbl">Model telemetry</text>
+
+        <rect x="911" y="478" width="180" height="48" rx="8" class="box"/>
+        <use href="#gcp-audit" x="919" y="490" width="24" height="24"/>
+        <text x="949" y="499" class="b" style="font-size:12px">Cloud Audit Logs</text>
+        <text x="949" y="515" class="lbl">Admin &amp; access</text>
+
+        <rect x="1102" y="478" width="182" height="48" rx="8" class="box"/>
+        <use href="#gcp-scc" x="1110" y="490" width="24" height="24"/>
+        <text x="1140" y="499" class="b" style="font-size:12px">Security Cmd Center</text>
+        <text x="1140" y="515" class="lbl">Posture &amp; alerts</text>
+      </g>
+
+      <!-- Orthogonal connectors routed strictly in 24-38px gutters -->
+      <path d="M137 240V265" class="flow" marker-end="url(#aga-arr)"/>
+
+      <!-- Gutter 1 (x=274..310, bus at x=292): Clients / Auth -> Host Project -->
+      <path d="M262 138H347" class="flow" marker-end="url(#aga-arr)"/>
+      <path d="M262 372H347" class="flow" marker-end="url(#aga-arr)"/>
+      <path d="M292 372V216H347" class="flow" marker-end="url(#aga-arr)"/>
+      <path d="M292 294H347" class="ln thin" stroke-dasharray="4 4"/>
+
+      <!-- Gutter 2 (x=766..804, bus at x=785): Dual PSC -> VPC-SC Perimeter -->
+      <path d="M742 138H785" class="flow"/>
+      <path d="M742 216H785" class="flow"/>
+      <path d="M785 132V378" class="flow"/>
+      <path d="M785 132H813" class="flow" marker-end="url(#aga-arr)"/>
+      <path d="M785 214H813" class="flow" marker-end="url(#aga-arr)"/>
+      <path d="M785 296H813" class="flow" marker-end="url(#aga-arr)"/>
+      <path d="M785 378H813" class="flow" marker-end="url(#aga-arr)"/>
+
+      <!-- Control plane links across y=428..450 gap -->
+      <path d="M546 450V430" class="ln thin" stroke-dasharray="3 3"/>
+      <path d="M1050 450V430" class="ln thin" stroke-dasharray="3 3"/>
+
+      <!-- Numbered pins 1..6 in clean gutter positions -->
+      <g>
+        <circle cx="137" cy="254" r="11" class="pin"/><text x="137" y="258.5" class="pin-t">1</text>
+        <circle cx="292" cy="138" r="11" class="pin"/><text x="292" y="142.5" class="pin-t">2</text>
+        <circle cx="292" cy="216" r="11" class="pin"/><text x="292" y="220.5" class="pin-t">3</text>
+        <circle cx="292" cy="372" r="11" class="pin"/><text x="292" y="376.5" class="pin-t">4</text>
+        <circle cx="785" cy="255" r="11" class="pin"/><text x="785" y="259.5" class="pin-t">5</text>
+        <circle cx="785" cy="439" r="11" class="pin"/><text x="785" y="443.5" class="pin-t">6</text>
+      </g>
+    </svg>
+  </div>
+  <div class="legend rv" style="--i:3;--cols:6">
+    <div><b>1</b>Antigravity clients run inside OS sandboxes with Cloud SSO, WIF, or ADC auth</div>
+    <div><b>2</b>Global PSC/PGA reaches businessaicode and cloudcode-pa for licenses &amp; catalog</div>
+    <div><b>3</b>Regional PSC (*.rep.googleapis.com) avoids wildcard certificate mismatches</div>
+    <div><b>4</b>Private Cloud DNS and Cloud NGFW enforce port 443 mTLS allowlists</div>
+    <div><b>5</b>VPC-SC guards Agent Platform, Gemini 4, Gemma 4, and Partner MaaS APIs</div>
+    <div><b>6</b>IAM (agentspaceUser), Billing, Req/Resp Logs, Audit Logs, and SCC govern usage</div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://antigravity.google/docs/enterprise">Antigravity Enterprise</a> · <a href="https://docs.cloud.google.com/vpc/docs/access-regional-google-apis-endpoints">Regional API endpoints (REP)</a> · <a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls</a></div>
+</section>
+
+<!-- ============ 04 · GOVERNED MODELS (pattern: 5-row x 4-col table + verify callout) ============ -->
+<section class="slide" id="agy-models" data-chapter="Models" data-title="Choose governed models across Gemini 4, Gemma, and Partner MaaS">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Models · Model Garden</div>
+    <h2 class="rv" style="--i:1">Choose <b>governed models</b> across Gemini 4, Gemma, and Partner MaaS</h2>
+    <p class="lede rv" style="--i:2">Govern first-party, open-weight, and opt-in partner models under unified IAM.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <table class="t roomy">
+    <thead>
+      <tr>
+        <th style="width:23%">Model family</th>
+        <th style="width:30%">Models</th>
+        <th style="width:36%">Workload fit</th>
+        <th style="width:11%">Stage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td data-label="Model family"><svg aria-hidden="true"><use href="#gcp-vertex"/></svg>Gemini 4 Frontier</td>
+        <td data-label="Models">Neon · Carbon · Argon · Hydrogen</td>
+        <td data-label="Workload fit">Deep coding, 1M output; Cyber via allowlist</td>
+        <td data-label="Stage"><span class="tag ga">GA</span></td>
+      </tr>
+      <tr>
+        <td data-label="Model family"><svg aria-hidden="true"><use href="#gcp-cat-agents"/></svg>Gemini 3.8 Live</td>
+        <td data-label="Models">3.8 Flash · 3.8 Live · 3.8 TTS</td>
+        <td data-label="Workload fit">Long-horizon agents, voice, low-latency tools</td>
+        <td data-label="Stage"><span class="tag ga">GA</span></td>
+      </tr>
+      <tr>
+        <td data-label="Model family"><svg aria-hidden="true"><use href="#gcp-cat-ai"/></svg>Multimodal &amp; Media</td>
+        <td data-label="Models">Nano Banana 2.1 · Omni 1.2 · Veo 3.1</td>
+        <td data-label="Workload fit">Image edits, 4K video, SynthID; Lyria 3, Robotics ER 2</td>
+        <td data-label="Stage"><span class="tag pv">Preview</span></td>
+      </tr>
+      <tr>
+        <td data-label="Model family"><svg aria-hidden="true"><use href="#gdm-gemma"/></svg>Gemma Open Models</td>
+        <td data-label="Models">Gemma 4 · 3n · ShieldGemma 2</td>
+        <td data-label="Workload fit">Self-hosted tunable open weights: text, image, audio</td>
+        <td data-label="Stage"><span class="tag ga">GA</span></td>
+      </tr>
+      <tr>
+        <td data-label="Model family"><svg aria-hidden="true"><use href="#ms-spark"/></svg>Partner MaaS</td>
+        <td data-label="Models">Claude Opus/Sonnet 5.5 · Mistral</td>
+        <td data-label="Workload fit">Admin opt-in; token billed; <code>global</code>/<code>us</code>/<code>eu</code> residency</td>
+        <td data-label="Stage"><span class="tag ga">GA</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout rv" style="--i:4"><b>Always verify live:</b> check <code>google-models.md.txt</code> and enforce allowed models via Model Garden Org Policies.</div>
+  <div class="src"><b>Sources</b><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models">Google models</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models">Partner models</a> · <a href="https://deepmind.google/models/">Google DeepMind models</a></div>
+</section>
+
+<!-- ============ 05 · HYBRID EXECUTION, RESIDENCY & SANDBOX (pattern: split + KPIs + ticks + warn) ============ -->
+<section class="slide" id="agy-hybrid-governance" data-chapter="Governance" data-title="Understand hybrid execution, residency, and sandbox guardrails">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Governance · execution &amp; residency</div>
+    <h2 class="rv" style="--i:1">Understand <b>hybrid execution</b>, residency, and sandbox guardrails</h2>
+    <p class="lede rv" style="--i:2">Combine first-party orchestration, OS sandboxing, and explicit regional processing boundaries.</p>
+  </div>
+  <div class="split rv" style="--i:3">
+    <div class="stack">
+      <div class="grid g3">
+        <div class="card"><div class="kpi">3<small>scopes</small></div><p style="margin-top:10px"><code>global</code>, <code>us</code>, and <code>eu</code> residency.</p></div>
+        <div class="card"><div class="kpi">2<small>APIs</small></div><p style="margin-top:10px">Protected by VPC-SC perimeter.</p></div>
+        <div class="card"><div class="kpi">4<small>levels</small></div><p style="margin-top:10px">Thinking depth: <code>low</code> to <code>max</code>.</p></div>
+      </div>
+      <ul class="ticks">
+        <li><b>Hybrid execution:</b> Claude 5.5 handles primary coding while lightweight Gemini manages context and summaries (first-party tokens).</li>
+        <li><b>Enterprise Orchestrator:</b> <code>gemini-pro-orchestrator</code> pairs Carbon (High) + Hydrogen (High); custom pairing requires AI Pro/Ultra.</li>
+        <li><b>Sandbox &amp; HITL:</b> keep OS sandboxing (<code>seatbelt</code>/<code>bubblewrap</code>) and explicit <code>allow</code>/<code>ask</code>/<code>deny</code> approval rules.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="card tint">
+        <div class="ichead"><svg aria-hidden="true"><use href="#ms-public"/></svg><h4>Regional Data Residency</h4></div>
+        <ul class="ticks sm">
+          <li><b><code>global</code>:</b> text, code, multimodal, and image generation.</li>
+          <li><b><code>us</code> &amp; <code>eu</code>:</b> text, code, and multimodal — image generation is <code>global</code>-only.</li>
+        </ul>
+      </div>
+      <div class="callout warn"><b>Watch-out:</b> third-party partner models require explicit admin opt-in; <code>us</code> and <code>eu</code> are multi-regional processing bounds, not in-country guarantees.</div>
+    </div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://antigravity.google/docs/enterprise">Antigravity Enterprise</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/control-model-access">Control access to Model Garden models</a></div>
+</section>
+
+<!-- ============ 06 · FOUR-STEP ENTERPRISE ROLLOUT (pattern: 4-step arrowrow + 3 operational cards) ============ -->
+<section class="slide" id="agy-rollout" data-chapter="Operations" data-title="Four-step enterprise rollout from API activation to developer onboarding">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">Operations · rollout runbook</div>
+    <h2 class="rv" style="--i:1">Four-step rollout from <b>API activation to developer onboarding</b></h2>
+    <p class="lede rv" style="--i:2">Follow exact activation order so licenses, private DNS, and Model Garden policies converge cleanly.</p>
+  </div>
+  <div class="fill rv" style="--i:3">
+    <div class="grid arrowrow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="step"><div class="n">1</div><svg class="ic" aria-hidden="true"><use href="#ms-settings"/></svg><h4>Activate API first</h4><p>Enable <code>aiplatform.googleapis.com</code> before licensing or setup.</p></div>
+      <div class="step"><div class="n">2</div><svg class="ic" aria-hidden="true"><use href="#gcp-iam"/></svg><h4>Enable tools &amp; IAM</h4><p>Enable AI Dev Tools per region; grant <code>agentspaceUser</code>.</p></div>
+      <div class="step"><div class="n">3</div><svg class="ic" aria-hidden="true"><use href="#gcp-psc"/></svg><h4>Deploy PSC &amp; VPC-SC</h4><p>Configure Global + Regional PSC, Private DNS, and VPC-SC.</p></div>
+      <div class="step"><div class="n">4</div><svg class="ic" aria-hidden="true"><use href="#agy-icon"/></svg><h4>Onboard &amp; govern</h4><p>Roll out SSO, WIF, or ADC and Model Garden Org Policies.</p></div>
+    </div>
+  </div>
+  <div class="grid g3 rv" style="--i:4">
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#ms-clock"/></svg><h4>5-minute propagation</h4></div><p>Wait five minutes after enabling <code>aiplatform.googleapis.com</code> before buying seat licenses.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#gcp-logging"/></svg><h4>Req/Resp Logging</h4></div><p>Enable prompt and response telemetry in Cloud Logging for audit reviews.</p></div>
+    <div class="card tint"><div class="ichead"><svg aria-hidden="true"><use href="#ms-terminal"/></svg><h4>Diagnostics &amp; projects</h4></div><p>Check client diagnostic log paths and switch projects cleanly via CLI flags.</p></div>
+  </div>
+  <div class="src"><b>Sources</b><a href="https://antigravity.google/docs/enterprise">Antigravity Enterprise</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview">Gemini Enterprise Agent Platform overview</a></div>
+</section>
+
+<!-- ============ 07 · REFERENCES (pattern: verification stamp + 4 grouped official docs) ============ -->
+<section class="slide" id="references" data-chapter="References" data-title="References">
+  <div class="head">
+    <div class="eyebrow rv" style="--i:0">References</div>
+    <h2 class="rv" style="--i:1">Every claim, <b>verified against official docs</b></h2>
+    <div class="rv" style="--i:2;margin-top:16px"><span class="stamp"><svg aria-hidden="true"><use href="#ms-check"/></svg>Verified against official Google Cloud, DeepMind, and Antigravity documentation · 29 November 2026</span></div>
+  </div>
+  <div class="fill rv" style="--i:3">
+  <div class="refs">
+    <div class="group"><h4><svg aria-hidden="true"><use href="#agy-icon"/></svg>Antigravity Enterprise &amp; Press</h4><ul>
+      <li><a href="https://antigravity.google/docs/enterprise">Antigravity Enterprise documentation</a> <span>Antigravity</span></li>
+      <li><a href="https://antigravity.google/docs/skills">Antigravity Skills</a> <span>Antigravity</span></li>
+      <li><a href="https://antigravity.google/docs/build-plugins/">Build Antigravity plugins</a> <span>Antigravity</span></li>
+      <li><a href="https://antigravity.google/press">Antigravity Press &amp; brand assets</a> <span>Antigravity</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-vertex"/></svg>Gemini Enterprise Agent Platform</h4><ul>
+      <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview">Gemini Enterprise Agent Platform overview</a> <span>Agent Platform</span></li>
+      <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models">Explore models in Model Garden</a> <span>Model Garden</span></li>
+      <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/control-model-access">Control access to Model Garden models</a> <span>Org Policy</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gdm-gemma"/></svg>Google &amp; DeepMind Models</h4><ul>
+      <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models">Google models on Agent Platform</a> <span>Model Garden</span></li>
+      <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models">Use Model Garden partner models</a> <span>Partner MaaS</span></li>
+      <li><a href="https://deepmind.google/models/">Google DeepMind models</a> <span>DeepMind</span></li>
+    </ul></div>
+    <div class="group"><h4><svg aria-hidden="true"><use href="#gcp-psc"/></svg>Private Networking &amp; Governance</h4><ul>
+      <li><a href="https://docs.cloud.google.com/vpc/docs/access-regional-google-apis-endpoints">Access regional Google APIs endpoints (REP)</a> <span>VPC</span></li>
+      <li><a href="https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-apis">Configure Private Service Connect for Google APIs</a> <span>PSC</span></li>
+      <li><a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview">VPC Service Controls overview</a> <span>VPC-SC</span></li>
+      <li><a href="https://cloud.google.com/products#product-launch-stages">Google Cloud product launch stages</a> <span>Google Cloud</span></li>
+    </ul></div>
+  </div>
+  </div>
+</section>
